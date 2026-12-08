@@ -1,0 +1,515 @@
+/* Mobile-first, one column, works from 360 px. Design is not graded:
+   the aim is readable states, 44 px targets and a visible focus ring. */
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --text: #16181d;
+  --muted: #5b6270;
+  --border: #d9dce3;
+  --primary: #1f5eff;
+  --primary-text: #ffffff;
+  --focus: #ffb020;
+  --success-bg: #e6f6ec;
+  --success: #106b35;
+  --error-bg: #fdecec;
+  --error: #a3161a;
+  --warning-bg: #fff4dc;
+  --warning: #7a4b00;
+  --progress-bg: #e9efff;
+  --progress: #1a3f9e;
+  --radius: 12px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px; /* ≥16 px keeps iOS from zooming into the input */
+  line-height: 1.45;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+.page {
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 16px 12px 32px;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* --- Focus & targets ------------------------------------------------------ */
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.button,
+.field__input,
+.lang-switch__link {
+  min-height: 44px;
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.button--ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* --- Balance ------------------------------------------------------------- */
+
+.balance__amount {
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.balance__amount.is-stale {
+  color: var(--muted);
+}
+
+/* --- Form ---------------------------------------------------------------- */
+
+.deposit-form {
+  display: grid;
+  gap: 8px;
+}
+
+.field__label {
+  font-weight: 600;
+}
+
+.field__input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.field__input:read-only {
+  background: var(--bg);
+}
+
+.field__hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.field__error {
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* --- Deposit status ------------------------------------------------------ */
+
+.deposit-status {
+  display: grid;
+  gap: 8px;
+}
+
+.deposit-status:not([data-tone="idle"]) {
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.deposit-status[data-tone="progress"] {
+  background: var(--progress-bg);
+  color: var(--progress);
+}
+
+.deposit-status[data-tone="success"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.deposit-status[data-tone="error"] {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.deposit-status[data-tone="warning"] {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.deposit-status [role="status"] {
+  display: grid;
+  gap: 4px;
+}
+
+/* --- Notices ------------------------------------------------------------- */
+
+.notice {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.notice--error {
+  color: var(--error);
+}
+
+/* --- History ------------------------------------------------------------- */
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.history__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.history__item:first-child {
+  border-top: 0;
+}
+
+.history__amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.history__time {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.badge {
+  align-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge--pending {
+  background: var(--progress-bg);
+  color: var(--progress);
+}
+
+.badge--success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badge--failed {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+/* --- Language switcher --------------------------------------------------- */
+
+.lang-switch {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 4px;
+}
+
+.lang-switch__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.lang-switch__link[aria-current="page"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+/* --- Scenario panel ------------------------------------------------------ */
+
+.scenario {
+  gap: 16px;
+}
+
+.scenario__intro,
+.scenario__field {
+  display: grid;
+  gap: 6px;
+}
+
+/* Custom-looking select that stays a native <select>: keyboard, screen readers
+   and the mobile picker keep working. Chrome 135+ also styles the open list. */
+
+.select {
+  --tone: var(--muted);
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+[data-tone="ok"] {
+  --tone: #1f9d55;
+}
+
+[data-tone="warn"] {
+  --tone: #e0a100;
+}
+
+[data-tone="fail"] {
+  --tone: #d63a3f;
+}
+
+.select__input {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 44px 0 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgb(22 24 29 / 0.06);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.select__input:hover {
+  border-color: #b3b9c5;
+}
+
+.select__input:focus-visible {
+  border-color: var(--primary);
+}
+
+.select__dot,
+.select__chevron {
+  position: absolute;
+  pointer-events: none;
+}
+
+.select__dot {
+  left: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 20%, transparent);
+}
+
+.select__chevron {
+  right: 14px;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+
+@supports (appearance: base-select) {
+  .select__input,
+  .select__input::picker(select) {
+    appearance: base-select;
+  }
+
+  .select__input {
+    display: flex;
+    align-items: center;
+  }
+
+  .select__input::picker-icon {
+    display: none;
+  }
+
+  .select__input:open {
+    border-color: var(--primary);
+  }
+
+  .select:has(.select__input:open) .select__chevron {
+    transform: rotate(180deg);
+  }
+
+  .select__input::picker(select) {
+    margin-top: 6px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgb(22 24 29 / 0.14);
+  }
+
+  .select__input option {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-weight: 500;
+    gap: 10px;
+  }
+
+  .select__input option::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+
+  .select__input option:hover,
+  .select__input option:focus-visible {
+    background: var(--progress-bg);
+    outline: none;
+  }
+
+  .select__input option:checked {
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .select__input option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select__input,
+  .select__chevron {
+    transition: none;
+  }
+}
+
+/* --- Spinner ------------------------------------------------------------- */
+
+.spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* --- 404 ----------------------------------------------------------------- */
+
+.not-found {
+  text-align: center;
+  padding-top: 64px;
+}
