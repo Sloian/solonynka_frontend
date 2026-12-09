@@ -31,12 +31,13 @@ Technical approach (details in [research.md](research.md)):
 **Language/Version**: TypeScript 5.9 (strict, target ES2022 for `BigInt` literals), Node.js ≥ 20.9 (tested on 22)
 
 **Primary Dependencies**: Next.js 16.5 (App Router, `cacheComponents: true`), React 19.3, next-intl 4
-(routing, language negotiation, messages); state and requests are in-house code (see research.md R7)
+(routing, language negotiation, messages), zod 4 (request body schema in the test API); state and
+requests are in-house code (see research.md R7)
 
 **Storage**: N/A — the test API state lives in process memory (`globalThis`); in the browser, `localStorage`
 for the unfinished attempt; the `mock_scenario` cookie for the test API mode
 
-**Testing**: Vitest 5 (unit: amount validation, cents, formatting, API store, language redirects, message parity), Playwright
+**Testing**: Vitest 5 (unit: amount validation, cents, formatting, API store, request body schema, language redirects, message parity), Playwright
 1.65 (e2e: lost response → retry → one deposit; Chromium, 360×740, keyboard only)
 
 **Target Platform**: modern browsers (last 2 versions of Chrome/Firefox/Safari, iOS Safari 16+);
@@ -64,7 +65,7 @@ every 5 s only while there are untracked `PENDING` deposits; width from 360 px; 
 | IV. Explicit states, resilience | Timeout + abort; 6 UI states; 4xx ≠ 5xx/timeout; stale never overwrites new | ✅ | ✅ `contracts/ui-states.md` |
 | V. Accessibility, languages | uk/en/ru messages with the same keys and placeholders, typed keys; 360 px; keyboard; `aria-live` | ✅ | ✅ `contracts/ui-states.md` (a11y) |
 | VI. EARS and tests | FRs in EARS; unit tests for amount validation; "lost response" e2e | ✅ | ✅ `quickstart.md` |
-| VII. Simplicity | No state/request libraries; next-intl replaces hand-written i18n; Vitest + Playwright are dev-only | ✅ | ✅ research.md R7 |
+| VII. Simplicity | No state/request libraries; next-intl replaces hand-written i18n, zod replaces hand-written body checks; Vitest + Playwright are dev-only | ✅ | ✅ research.md R7 |
 
 No violations — Complexity Tracking is left empty.
 
@@ -110,7 +111,7 @@ src/
 │   ├── store.ts (+ store.test.ts)    # state, idempotency, status transitions (FR-003…FR-008)
 │   ├── chaos.ts                      # modes, delays, 500, "hang" (FR-009, FR-010)
 │   ├── http.ts                       # json + no-store (FR-011)
-│   └── validation.ts                 # server-side body validation (FR-006, FR-018)
+│   └── validation.ts (+ validation.test.ts)  # zod body schema, amount via parseAmount (FR-006, FR-018)
 ├── i18n/
 │   ├── @types/next-intl.d.ts         # message keys typed from locales/en
 │   ├── locales/{uk,en,ru}/*.json     # one file per namespace: meta, cashier, balance, form, deposit,

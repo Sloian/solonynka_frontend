@@ -1,8 +1,9 @@
 import { connection, type NextRequest } from "next/server";
+import { z } from "zod";
 import { chaosFor, hangUntilClientLeaves } from "@/server/mock-api/chaos";
 import { apiError, json, simulatedServerError } from "@/server/mock-api/http";
 import { getStore } from "@/server/mock-api/store";
-import { validateCreateDepositBody } from "@/server/mock-api/validation";
+import { createDepositBodySchema } from "@/server/mock-api/validation";
 import {
   IDEMPOTENCY_KEY_HEADER,
   IDEMPOTENCY_KEY_PATTERN,
@@ -41,15 +42,15 @@ export async function POST(request: NextRequest) {
   } catch {
     return apiError(422, "VALIDATION_ERROR", "Invalid deposit", "Body must be valid JSON");
   }
-  const body = validateCreateDepositBody(rawBody);
-  if (!body.ok) return apiError(422, "VALIDATION_ERROR", "Invalid deposit", body.details);
+  const body = createDepositBodySchema.safeParse(rawBody);
+  if (!body.success) return apiError(422, "VALIDATION_ERROR", "Invalid deposit", z.prettifyError(body.error));
 
   const now = Date.now();
   const result = getStore().createDeposit(
     {
       idempotencyKey: key,
-      amount: body.amount,
-      currency: body.currency,
+      amount: body.data.amount,
+      currency: body.data.currency,
       settleAt: chaos.settleAt(now),
       outcome: chaos.pickOutcome(),
     },

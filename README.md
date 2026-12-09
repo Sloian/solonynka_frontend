@@ -15,7 +15,7 @@ The API mode (random failures, stable, always 500, no response, declined) is swi
 
 ## 1. Server vs client
 
-- **Server, Route Handlers:** balance, deposits, statuses, the final amount check and the `Idempotency-Key` store. Money can't be trusted to the client, and the key must be checked and the deposit created in one synchronous step.
+- **Server, Route Handlers:** balance, deposits, statuses, the final body check (a zod schema around `parseAmount`) and the `Idempotency-Key` store. Money can't be trusted to the client, and the key must be checked and the deposit created in one synchronous step.
 - **Server, RSC + `proxy.ts` (next-intl):** picks the language from the `NEXT_LOCALE` cookie or `Accept-Language` (English if nothing matches) and serves prerendered `/uk`, `/en` and `/ru` pages. The client gets only the messages of its language.
 - **Client:** the form with instant validation (the same `parseAmount` as the server), the attempt key in `localStorage` so it survives a reload, an 8 s timeout, status polling and "Retry". Balance and history load on the client too: they change constantly and come from a slow, flaky API, so server rendering would block the page.
 

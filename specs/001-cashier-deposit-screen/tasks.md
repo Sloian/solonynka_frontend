@@ -77,7 +77,7 @@ description: "Task list for feature implementation: Cashier Screen"
 ### Implementation for User Story 1
 
 - [X] T024 [US1] Implement `parseAmount` and the `MIN/MAX_DEPOSIT` limits in src/shared/money/amount.ts
-- [X] T025 [US1] Implement the server-side body check (amount only as a string, EUR currency, `parseAmount`) in src/server/mock-api/validation.ts
+- [X] T025 [US1] Implement the server-side body schema with zod (amount only as a string and checked by `parseAmount`, EUR currency) with unit tests in src/server/mock-api/validation.ts, src/server/mock-api/validation.test.ts
 - [X] T026 [US1] Implement `GET /api/deposits` and `POST /api/deposits` (400/422/201) in src/app/api/deposits/route.ts
 - [X] T027 [P] [US1] Implement a UUID v4 generator with a fallback outside a secure context in src/features/cashier/idempotency-key.ts
 - [X] T028 [US1] Implement the `idle → submitting → pending → settled | rejected | lost` state machine with polling (2 s, backoff up to 10 s) in src/features/cashier/use-deposit-flow.ts

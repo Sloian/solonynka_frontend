@@ -71,17 +71,23 @@ the decisions on technologies and patterns that affect the design.
 
 - **Decision**: no TanStack Query / SWR / money libraries: an in-house `useResource` (~70 lines),
   `useDepositFlow` (a state machine on `useReducer`), `BigInt` for cents. i18n uses next-intl with
-  one JSON file per namespace and language.
+  one JSON file per namespace and language. The test API checks the request body with a zod schema;
+  the amount inside it is still checked by `parseAmount`, the same function the form uses (FR-018).
 - **Rationale**: the data and money mechanisms are shorter than integrating a library and fully
   explainable in an interview. i18n is the opposite case: doing it in-house means parsing
   `Accept-Language` q-values by hand and passing dictionaries through props, while next-intl gives
   tested negotiation, a cookie that remembers the user's choice, `useTranslations` with typed keys,
   and a setup any reviewer recognises. Message keys used in code are type-checked against `en`, and a
-  unit test keeps every other language's keys and placeholders in line with `en`.
+  unit test keeps every other language's keys and placeholders in line with `en`. The body check is
+  the same case on a smaller scale: hand-written `typeof` checks grow with every field, while a zod
+  schema declares the shape in one place and `z.prettifyError` gives the `details` text. zod stays on
+  the server: the form imports only `parseAmount`, so the client bundle does not grow.
 - **Alternatives considered**: TanStack Query (retry/refetchInterval/abort out of the box) — a good
   choice for a product, but it hides exactly the logic the task asks to show; `dinero.js` /
   `big.js` — unnecessary for adding and comparing cents; hand-written typed dictionaries for i18n —
-  no dependency, but the negotiation and prop drilling read as more complex than the library.
+  no dependency, but the negotiation and prop drilling read as more complex than the library;
+  valibot instead of zod — smaller, but less familiar to a reviewer, and bundle size does not matter
+  on the server.
 
 ## R8. Money formatting
 
