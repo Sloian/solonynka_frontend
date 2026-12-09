@@ -1,0 +1,15 @@
+{
+  "submitting": "Creating a deposit of {amount}…",
+  "pending": "Deposit of {amount} is being processed. The status will update automatically.",
+  "pollDelayed": "Could not update the status. Trying again…",
+  "success": "Deposit of {amount} has been credited.",
+  "failed": "Deposit of {amount} was declined. No money was credited.",
+  "unknown": "No response from the server. The deposit of {amount} may have been created. Press “Retry” — it will not create a second deposit.",
+  "retry": "Retry",
+  "lost": "Deposit of {amount} was not found on the server. Check the history.",
+  "rejected": {
+    "VALIDATION_ERROR": "The server did not accept the amount {amount}. No deposit was created.",
+    "IDEMPOTENCY_KEY_REUSED": "The request conflicts with a previous one. No deposit was created.",
+    "other": "The server rejected the request (code {status}). No deposit was created."
+  }
+}

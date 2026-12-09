@@ -24,6 +24,7 @@ describe("formatMoney", () => {
   it("formats the exact decimal per locale", () => {
     expect(formatMoney("1234.50", "EUR", "en")).toBe("€1,234.50");
     expect(formatMoney("1234.50", "EUR", "uk").replace(/\s/g, " ")).toBe("1 234,50 €");
+    expect(formatMoney("1234.50", "EUR", "ru").replace(/\s/g, " ")).toBe("1 234,50 €");
   });
 
   it("does not lose precision for large values", () => {

@@ -1,10 +1,10 @@
 # Cashier — Frontend Developer test task
 
 Next.js 16 (App Router), React 19, TypeScript. The test API lives in the same project and keeps its state
-in memory. Spec (Spec Kit, EARS requirements, in Ukrainian): [`specs/001-cashier-deposit-screen/`](specs/001-cashier-deposit-screen/spec.md).
+in memory. Spec (Spec Kit, EARS requirements): [`specs/001-cashier-deposit-screen/`](specs/001-cashier-deposit-screen/spec.md).
 
 ```bash
-npm install && npm run dev        # http://localhost:3000 → /uk or /en
+npm install && npm run dev        # http://localhost:3000 → /uk, /en or /ru
 npm test                          # unit tests
 npx playwright install chromium && npm run test:e2e   # lost response → retry → one deposit
 npm run typecheck && npm run lint
@@ -15,13 +15,13 @@ The API mode (random failures, stable, always 500, no response, declined) is swi
 
 ## 1. Server vs client
 
-- **Server, Route Handlers:** balance, deposits, statuses, the final amount check and the `Idempotency-Key` store. Money can't be trusted to the client, and the key must be checked and the deposit created in one synchronous step.
-- **Server, RSC + `proxy.ts`:** picks the language from `Accept-Language` and serves prerendered `/uk` and `/en` pages. The client gets only the strings it shows.
+- **Server, Route Handlers:** balance, deposits, statuses, the final body check (a zod schema around `parseAmount`) and the `Idempotency-Key` store. Money can't be trusted to the client, and the key must be checked and the deposit created in one synchronous step.
+- **Server, RSC + `proxy.ts` (next-intl):** picks the language from the `NEXT_LOCALE` cookie or `Accept-Language` (English if nothing matches) and serves prerendered `/uk`, `/en` and `/ru` pages. The client gets only the messages of its language.
 - **Client:** the form with instant validation (the same `parseAmount` as the server), the attempt key in `localStorage` so it survives a reload, an 8 s timeout, status polling and "Retry". Balance and history load on the client too: they change constantly and come from a slow, flaky API, so server rendering would block the page.
 
 ## 2. What can and can't be cached
 
-- **Can:** hashed JS/CSS, the prerendered `/uk` and `/en` pages, dictionaries. A `SUCCESS` or `FAILED` deposit never changes, so polling stops.
+- **Can:** hashed JS/CSS, the prerendered `/uk`, `/en` and `/ru` pages with their messages. A `SUCCESS` or `FAILED` deposit never changes, so polling stops.
 - **Can't:** `GET /api/balance`, `/api/deposits`, `/api/deposits/:id`. They send `no-store` and call `connection()`, otherwise Next 16 with `cacheComponents` prerenders them at build time. A repeated `POST` is answered by the server's key store, not an HTTP cache. The attempt in `localStorage` is state, not cache, and must not expire.
 
 ## 3. Remaining risks and next steps

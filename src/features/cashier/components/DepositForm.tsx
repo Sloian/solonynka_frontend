@@ -1,12 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState, type FormEvent } from "react";
-import { interpolate } from "@/i18n/config";
-import type { CashierDictionary } from "@/i18n/dictionaries/uk";
 import { MAX_DEPOSIT, MIN_DEPOSIT, parseAmount, type AmountError } from "@/shared/money/amount";
 
 interface Props {
-  dict: CashierDictionary["form"];
   formatAmount: (amount: string) => string;
   locked: boolean;
   submitting: boolean;
@@ -14,7 +12,8 @@ interface Props {
   onSubmit: (amount: string) => void;
 }
 
-export function DepositForm({ dict, formatAmount, locked, submitting, lockedAmount, onSubmit }: Props) {
+export function DepositForm({ formatAmount, locked, submitting, lockedAmount, onSubmit }: Props) {
+  const t = useTranslations("form");
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<AmountError | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +38,7 @@ export function DepositForm({ dict, formatAmount, locked, submitting, lockedAmou
   return (
     <form className="deposit-form" noValidate onSubmit={handleSubmit}>
       <label htmlFor="amount" className="field__label">
-        {dict.label}
+        {t("label")}
       </label>
       {/* readOnly instead of disabled keeps keyboard focus on the field */}
       <input
@@ -62,20 +61,20 @@ export function DepositForm({ dict, formatAmount, locked, submitting, lockedAmou
         }}
       />
       <p id="amount-hint" className="field__hint">
-        {interpolate(dict.hint, limits)}
+        {t("hint", limits)}
       </p>
       {error && (
         <p id="amount-error" className="field__error" role="alert">
-          {interpolate(dict.errors[error], limits)}
+          {t(`errors.${error}`, limits)}
         </p>
       )}
       {locked && (
         <p id="amount-locked" className="field__hint">
-          {dict.locked}
+          {t("locked")}
         </p>
       )}
       <button type="submit" className="button button--primary" aria-disabled={locked || undefined}>
-        {submitting ? dict.submitting : dict.submit}
+        {submitting ? t("submitting") : t("submit")}
       </button>
     </form>
   );

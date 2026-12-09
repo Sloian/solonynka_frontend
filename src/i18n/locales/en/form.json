@@ -1,0 +1,15 @@
+{
+  "title": "Top up",
+  "label": "Amount, EUR",
+  "hint": "From {min} to {max}, at most two decimal places.",
+  "submit": "Deposit",
+  "submitting": "Sending…",
+  "locked": "You can enter a new amount once the current deposit is finished.",
+  "errors": {
+    "required": "Enter an amount.",
+    "format": "Enter a number, for example 20 or 20.50.",
+    "precision": "At most two decimal places.",
+    "min": "The minimum amount is {min}.",
+    "max": "The maximum amount is {max}."
+  }
+}

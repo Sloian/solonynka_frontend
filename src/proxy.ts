@@ -1,13 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { negotiateLocale } from "@/i18n/config";
+import createMiddleware from "next-intl/middleware";
+import { routing } from "@/i18n/routing";
 
-export function proxy(request: NextRequest) {
-  const locale = negotiateLocale(request.headers.get("accept-language"));
-  const response = NextResponse.redirect(new URL(`/${locale}`, request.url));
-  response.headers.set("Vary", "Accept-Language");
-  return response;
-}
+export default createMiddleware(routing);
 
 export const config = {
-  matcher: "/",
+  matcher: ["/", "/(uk|en|ru)/:path*"],
 };

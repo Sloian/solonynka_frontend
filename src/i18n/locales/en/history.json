@@ -1,0 +1,13 @@
+{
+  "title": "History",
+  "loading": "Loading history…",
+  "empty": "No deposits yet.",
+  "error": "Could not load the history.",
+  "staleError": "Could not refresh the history. Showing the last known data.",
+  "retry": "Try again",
+  "status": {
+    "PENDING": "Processing",
+    "SUCCESS": "Credited",
+    "FAILED": "Declined"
+  }
+}

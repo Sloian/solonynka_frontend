@@ -1,12 +1,12 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
-import type { Locale } from "@/i18n/config";
-import type { CashierDictionary } from "@/i18n/dictionaries/uk";
 import { DEPOSIT_CURRENCY } from "@/shared/money/amount";
 import { formatMoney } from "@/shared/money/format";
 import { fetchBalance, fetchDeposits } from "../api-client";
-import { isAttemptOpen, useDepositFlow, type DepositOutcome } from "../use-deposit-flow";
+import { isAttemptOpen, type DepositOutcome } from "../deposit-machine";
+import { useDepositFlow } from "../use-deposit-flow";
 import { useResource } from "../use-resource";
 import { useUntrackedPending } from "../use-untracked-pending";
 import { ApiScenarioPanel } from "./ApiScenarioPanel";
@@ -16,12 +16,9 @@ import { DepositHistory } from "./DepositHistory";
 import { DepositStatus } from "./DepositStatus";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
-interface Props {
-  locale: Locale;
-  dict: CashierDictionary;
-}
-
-export function CashierScreen({ locale, dict }: Props) {
+export function CashierScreen() {
+  const t = useTranslations();
+  const locale = useLocale();
   const balance = useResource(fetchBalance);
   const deposits = useResource(fetchDeposits);
   const { refresh: refreshBalance } = balance;
@@ -49,29 +46,28 @@ export function CashierScreen({ locale, dict }: Props) {
   return (
     <main className="page">
       <header className="page__header">
-        <h1>{dict.title}</h1>
-        <LanguageSwitcher locale={locale} label={dict.language.label} />
+        <h1>{t("cashier.title")}</h1>
+        <LanguageSwitcher />
       </header>
 
-      <BalanceCard resource={balance} dict={dict.balance} formatAmount={formatAmount} />
+      <BalanceCard resource={balance} formatAmount={formatAmount} />
 
       <section className="card" aria-labelledby="deposit-title">
-        <h2 id="deposit-title">{dict.form.title}</h2>
+        <h2 id="deposit-title">{t("form.title")}</h2>
         <DepositForm
           key={formGeneration}
-          dict={dict.form}
           formatAmount={formatAmount}
           locked={locked}
           submitting={state.kind === "submitting"}
           lockedAmount={locked && state.kind !== "idle" ? state.attempt.amount : undefined}
           onSubmit={submit}
         />
-        <DepositStatus state={state} dict={dict.deposit} formatAmount={formatAmount} onRetry={retry} />
+        <DepositStatus state={state} formatAmount={formatAmount} onRetry={retry} />
       </section>
 
-      <DepositHistory resource={deposits} dict={dict.history} locale={locale} formatAmount={formatAmount} />
+      <DepositHistory resource={deposits} formatAmount={formatAmount} />
 
-      <ApiScenarioPanel dict={dict.scenario} />
+      <ApiScenarioPanel />
     </main>
   );
 }
