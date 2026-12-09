@@ -80,7 +80,7 @@ description: "Task list for feature implementation: Cashier Screen"
 - [X] T025 [US1] Implement the server-side body schema with zod (amount only as a string and checked by `parseAmount`, EUR currency) with unit tests in src/server/mock-api/validation.ts, src/server/mock-api/validation.test.ts
 - [X] T026 [US1] Implement `GET /api/deposits` and `POST /api/deposits` (400/422/201) in src/app/api/deposits/route.ts
 - [X] T027 [P] [US1] Implement a UUID v4 generator with a fallback outside a secure context in src/features/cashier/idempotency-key.ts
-- [X] T028 [US1] Implement the `idle → submitting → pending → settled | rejected | lost` state machine with polling (2 s, backoff up to 10 s) in src/features/cashier/use-deposit-flow.ts
+- [X] T028 [US1] Implement the `idle → submitting → pending → settled | rejected | lost` state machine with polling (2 s, backoff up to 10 s) and unit tests for transitions and polling in src/features/cashier/deposit-machine.ts, src/features/cashier/poll-deposit.ts, src/features/cashier/use-deposit-flow.ts
 - [X] T029 [P] [US1] Implement `BalanceCard` (server balance only, loading/error states) in src/features/cashier/components/BalanceCard.tsx
 - [X] T030 [P] [US1] Implement `DepositForm` (`inputmode="decimal"`, `aria-invalid`, `aria-describedby`, focus on error, clearing the error on input) in src/features/cashier/components/DepositForm.tsx
 - [X] T031 [P] [US1] Implement `DepositStatus` (`role="status"`, texts for every state) in src/features/cashier/components/DepositStatus.tsx

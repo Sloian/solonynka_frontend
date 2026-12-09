@@ -76,7 +76,7 @@ Invariant: checking the key, creating the `Deposit` and writing the `Idempotency
   a 4xx or a `404` while polling.
 - Invalid JSON / unknown shape → deleted (FR-029).
 
-## DepositFlowState (client, the `use-deposit-flow.ts` state machine)
+## DepositFlowState (client, the state machine in `deposit-machine.ts`)
 
 ```text
 idle ──submit(valid amount)──▶ submitting

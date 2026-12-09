@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import type { DepositFlowState } from "../use-deposit-flow";
+import { assertNever } from "@/shared/assert-never";
+import type { DepositFlowState } from "../deposit-machine";
 import { Spinner } from "./Spinner";
 
 interface Props {
@@ -38,6 +39,8 @@ function describe(state: DepositFlowState, t: Translate, formatAmount: Props["fo
       const status = failure.kind === "http" || failure.kind === "invalid-response" ? String(failure.status) : "—";
       return { tone: "error" as Tone, message: t(`rejected.${reason}`, { amount, status }) };
     }
+    default:
+      return assertNever(state);
   }
 }
 

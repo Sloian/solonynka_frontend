@@ -49,9 +49,12 @@ the decisions on technologies and patterns that affect the design.
 
 ## R5. Status polling
 
-- **Decision**: a `setTimeout` chain (2 s; on errors 4 → 8 → 10 s), `AbortController` on
-  unmount; lazy status transitions on the server (`settleAt` is checked on every read).
-- **Rationale**: `setInterval` overlaps requests when a response takes longer than the interval (up to 5 s). A lazy
+- **Decision**: an `async` loop that awaits each request, then pauses (2 s; on errors in a row
+  4 → 8 → 10 s); one `AbortController` cancels both the request and the pause on unmount; lazy status
+  transitions on the server (`settleAt` is checked on every read).
+- **Rationale**: `setInterval` overlaps requests when a response takes longer than the interval (up to 5 s). A loop
+  reads top to bottom, unlike a `setTimeout` that schedules itself, and works without React, so it is
+  tested with fake timers. A lazy
   transition on the server needs no timers, is deterministic in tests (`now` is passed explicitly) and
   guarantees a single credit.
 - **Alternatives considered**: SSE/WebSocket — overkill for a test API; a server-side `setTimeout`

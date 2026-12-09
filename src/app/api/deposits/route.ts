@@ -11,6 +11,7 @@ import {
   RECENT_DEPOSITS_LIMIT,
   type DepositList,
 } from "@/shared/api/contracts";
+import { assertNever } from "@/shared/assert-never";
 
 export async function GET(request: NextRequest) {
   await connection();
@@ -68,5 +69,7 @@ export async function POST(request: NextRequest) {
         return apiError(504, "GATEWAY_TIMEOUT", "Simulated lost response");
       }
       return json(result.response, 201);
+    default:
+      return assertNever(result);
   }
 }

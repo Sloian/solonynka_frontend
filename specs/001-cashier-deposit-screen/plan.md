@@ -19,7 +19,7 @@ Technical approach (details in [research.md](research.md)):
 - **Idempotency**: a UUID v4 key per attempt, written to `localStorage` before the request; the server
   synchronously (without `await`) checks the key and creates the deposit, a retry returns the first response.
 - **Resilience**: an 8 s timeout via `AbortController`, telling "definitely not created" (4xx) apart from
-  "possibly created" (timeout/network/5xx), status polling with a `setTimeout` chain and backoff,
+  "possibly created" (timeout/network/5xx), status polling in a loop, one request at a time, with backoff,
   cancelling stale requests.
 - **Rendering**: a static shell per language (RSC + `generateStaticParams`), data on the client.
 - **i18n**: next-intl — the proxy picks the language (cookie → `Accept-Language` → `en`), the locale
@@ -37,7 +37,7 @@ requests are in-house code (see research.md R7)
 **Storage**: N/A — the test API state lives in process memory (`globalThis`); in the browser, `localStorage`
 for the unfinished attempt; the `mock_scenario` cookie for the test API mode
 
-**Testing**: Vitest 5 (unit: amount validation, cents, formatting, API store, request body schema, language redirects, message parity), Playwright
+**Testing**: Vitest 5 (unit: amount validation, cents, formatting, API store, request body schema, deposit state machine, status polling, language redirects, message parity), Playwright
 1.65 (e2e: lost response → retry → one deposit; Chromium, 360×740, keyboard only)
 
 **Target Platform**: modern browsers (last 2 versions of Chrome/Firefox/Safari, iOS Safari 16+);
@@ -123,9 +123,11 @@ src/
 └── features/cashier/
     ├── api-client.ts                 # fetch + timeout + typed failures (FR-022, FR-026)
     ├── attempt-storage.ts            # attempt in localStorage (FR-020, FR-029)
+    ├── deposit-machine.ts (+ test)   # attempt states and transitions, a pure reducer (FR-020…FR-030)
     ├── idempotency-key.ts            # UUID v4 + fallback outside a secure context
+    ├── poll-deposit.ts (+ test)      # polls until a final status, backoff, abort (FR-030, FR-031)
     ├── use-resource.ts               # loading with abort of the previous request (FR-035, FR-038, FR-040)
-    ├── use-deposit-flow.ts           # attempt state machine (FR-020…FR-031)
+    ├── use-deposit-flow.ts           # connects the machine to the POST, storage and polling
     ├── use-untracked-pending.ts      # untracked PENDING in the history (FR-039, FR-042)
     └── components/
         ├── CashierScreen.tsx         # screen composition (FR-032)

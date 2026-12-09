@@ -18,7 +18,7 @@ npm run dev            # http://localhost:3000 → redirects to /uk, /en or /ru
 |---|---|---|
 | `npm run typecheck` | types, including message keys used in code | 0 errors |
 | `npm run lint` | React/Next rules | 0 errors |
-| `npm test` | amount validation (FR-012…FR-018), cents/formatting (FR-043), store idempotency and transitions (FR-004, FR-005, FR-008), request body schema (FR-006), language redirects (FR-045), every language has the same messages as `en` (FR-044) | all tests green |
+| `npm test` | amount validation (FR-012…FR-018), cents/formatting (FR-043), store idempotency and transitions (FR-004, FR-005, FR-008), request body schema (FR-006), attempt state transitions (FR-020…FR-030), polling backoff and abort (FR-031), language redirects (FR-045), every language has the same messages as `en` (FR-044) | all tests green |
 | `npm run test:e2e` | FR-051: lost response → "Retry" → exactly 1 new deposit, balance +25.00 once; 360 px; keyboard only | 1 passed |
 
 `test:e2e` starts its own dev server on port 3100 (`MOCK_SCENARIO=stable`, a separate
