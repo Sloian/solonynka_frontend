@@ -42,3 +42,14 @@ the tests and testing in the browser. What I had to fix after the AI:
 - **React 19 lint:** `react-hooks/set-state-in-effect` rejected the first `useResource`. State is now set only in the response callback.
 - **Peer dependency conflict:** Vitest 5 required `@types/node` 22.
 - **The e2e test had to prove itself:** I broke the idempotent retry on purpose (new key on "Retry"), the test failed, and I restored the code.
+
+### After the review
+
+What I changed after the review:
+
+- Translated the specs to English.
+- Moved i18n to next-intl. English is the default now (it was Ukrainian), added Russian, the selected language is saved in a cookie.
+- The API validates the request body with a zod schema, the amount still goes through `parseAmount`.
+- Split `use-deposit-flow.ts`, it was too big and hard to read. The state machine (`deposit-machine.ts`) and polling (`poll-deposit.ts`) are separate modules with their own tests, the hook just wires them together. Polling is a simple loop instead of a recursive `setTimeout`, and there is one failure counter instead of two.
+- Added `assertNever` to every `switch`, so a missing case fails the typecheck.
+- Reorganised the folders: `api/`, `deposit-flow/`, `hooks/` and `components/` inside the feature, shared UI in `src/components/`. Hook files are named after the hook (`useDepositFlow.ts`).

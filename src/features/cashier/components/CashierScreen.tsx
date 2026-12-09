@@ -2,19 +2,19 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { DEPOSIT_CURRENCY } from "@/shared/money/amount";
 import { formatMoney } from "@/shared/money/format";
-import { fetchBalance, fetchDeposits } from "../api-client";
-import { isAttemptOpen, type DepositOutcome } from "../deposit-machine";
-import { useDepositFlow } from "../use-deposit-flow";
-import { useResource } from "../use-resource";
-import { useUntrackedPending } from "../use-untracked-pending";
+import { fetchBalance, fetchDeposits } from "../api/api-client";
+import { isAttemptOpen, type DepositOutcome } from "../deposit-flow/deposit-machine";
+import { useDepositFlow } from "../hooks/useDepositFlow";
+import { useResource } from "../hooks/useResource";
+import { useUntrackedPending } from "../hooks/useUntrackedPending";
 import { ApiScenarioPanel } from "./ApiScenarioPanel";
 import { BalanceCard } from "./BalanceCard";
 import { DepositForm } from "./DepositForm";
 import { DepositHistory } from "./DepositHistory";
 import { DepositStatus } from "./DepositStatus";
-import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function CashierScreen() {
   const t = useTranslations();

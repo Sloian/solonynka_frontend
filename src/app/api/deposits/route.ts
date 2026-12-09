@@ -11,7 +11,7 @@ import {
   RECENT_DEPOSITS_LIMIT,
   type DepositList,
 } from "@/shared/api/contracts";
-import { assertNever } from "@/shared/assert-never";
+import { assertNever } from "@/shared/utils/assert-never";
 
 export async function GET(request: NextRequest) {
   await connection();

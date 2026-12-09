@@ -54,8 +54,8 @@ description: "Task list for feature implementation: Cashier Screen"
 - [X] T017 [P] Configure next-intl: routing (`uk`, `en`, `ru`, default `en`), request config with the locale from `next/root-params`, locale-aware `Link`, the plugin in src/i18n/routing.ts, src/i18n/request.ts, src/i18n/navigation.ts, next.config.ts
 - [X] T018 [P] Create the messages — one JSON file per namespace for every language, keys typed from `en`, a test that every language matches `en` — in src/i18n/locales/{uk,en,ru}/*.json, src/i18n/messages.ts, src/i18n/messages.test.ts, src/i18n/@types/next-intl.d.ts
 - [X] T019 Set up language routes: `generateStaticParams`, `<html lang>`, metadata, `NextIntlClientProvider`, 404 in src/app/[locale]/layout.tsx, src/app/[locale]/not-found.tsx
-- [X] T020 [P] Implement the client `request()` with an 8 s timeout, typed failures and `isOutcomeUnknown` in src/features/cashier/api-client.ts
-- [X] T021 [P] Implement `useResource` (abort the previous request, keep data on error, `version`) in src/features/cashier/use-resource.ts
+- [X] T020 [P] Implement the client `request()` with an 8 s timeout, typed failures and `isOutcomeUnknown` in src/features/cashier/api/api-client.ts
+- [X] T021 [P] Implement `useResource` (abort the previous request, keep data on error, `version`) in src/features/cashier/hooks/useResource.ts
 - [X] T022 [P] Base styles: one column, cards, buttons, spinner in src/app/globals.css
 
 **Checkpoint**: Foundation ready - user story implementation can now begin
@@ -79,8 +79,8 @@ description: "Task list for feature implementation: Cashier Screen"
 - [X] T024 [US1] Implement `parseAmount` and the `MIN/MAX_DEPOSIT` limits in src/shared/money/amount.ts
 - [X] T025 [US1] Implement the server-side body schema with zod (amount only as a string and checked by `parseAmount`, EUR currency) with unit tests in src/server/mock-api/validation.ts, src/server/mock-api/validation.test.ts
 - [X] T026 [US1] Implement `GET /api/deposits` and `POST /api/deposits` (400/422/201) in src/app/api/deposits/route.ts
-- [X] T027 [P] [US1] Implement a UUID v4 generator with a fallback outside a secure context in src/features/cashier/idempotency-key.ts
-- [X] T028 [US1] Implement the `idle → submitting → pending → settled | rejected | lost` state machine with polling (2 s, backoff up to 10 s) and unit tests for transitions and polling in src/features/cashier/deposit-machine.ts, src/features/cashier/poll-deposit.ts, src/features/cashier/use-deposit-flow.ts
+- [X] T027 [P] [US1] Implement a UUID v4 generator with a fallback outside a secure context in src/features/cashier/deposit-flow/idempotency-key.ts
+- [X] T028 [US1] Implement the `idle → submitting → pending → settled | rejected | lost` state machine with polling (2 s, backoff up to 10 s) and unit tests for transitions and polling in src/features/cashier/deposit-flow/deposit-machine.ts, src/features/cashier/deposit-flow/poll-deposit.ts, src/features/cashier/hooks/useDepositFlow.ts
 - [X] T029 [P] [US1] Implement `BalanceCard` (server balance only, loading/error states) in src/features/cashier/components/BalanceCard.tsx
 - [X] T030 [P] [US1] Implement `DepositForm` (`inputmode="decimal"`, `aria-invalid`, `aria-describedby`, focus on error, clearing the error on input) in src/features/cashier/components/DepositForm.tsx
 - [X] T031 [P] [US1] Implement `DepositStatus` (`role="status"`, texts for every state) in src/features/cashier/components/DepositStatus.tsx
@@ -103,7 +103,7 @@ description: "Task list for feature implementation: Cashier Screen"
 ### Implementation for User Story 2
 
 - [X] T034 [US2] Add a "hang" after creation to the POST (`hangUntilClientLeaves`) and the `Idempotent-Replayed` header for retries in src/app/api/deposits/route.ts
-- [X] T035 [US2] Add the synchronous `requestInFlight` guard, the `unknown` state (timeout/network/5xx/invalid 2xx) and `retry()` with the same key in src/features/cashier/use-deposit-flow.ts
+- [X] T035 [US2] Add the synchronous `requestInFlight` guard, the `unknown` state (timeout/network/5xx/invalid 2xx) and `retry()` with the same key in src/features/cashier/hooks/useDepositFlow.ts
 - [X] T036 [US2] Lock the form without losing focus (`readOnly` + `aria-disabled`, ignore a repeated Enter) in src/features/cashier/components/DepositForm.tsx
 - [X] T037 [US2] Show "Retry" in the `unknown` state, moving focus and with `aria-describedby` in src/features/cashier/components/DepositStatus.tsx
 
@@ -119,9 +119,9 @@ description: "Task list for feature implementation: Cashier Screen"
 
 ### Implementation for User Story 3
 
-- [X] T038 [P] [US3] Implement attempt storage with schema checks and safe handling of unavailable storage in src/features/cashier/attempt-storage.ts
-- [X] T039 [US3] Write the attempt before the POST, `depositId` after 201, delete it on a final status / 4xx / 404 in src/features/cashier/use-deposit-flow.ts
-- [X] T040 [US3] Restore the attempt after hydration: with `depositId` → `pending` + polling; without → `unknown` in src/features/cashier/use-deposit-flow.ts
+- [X] T038 [P] [US3] Implement attempt storage with schema checks and safe handling of unavailable storage in src/features/cashier/deposit-flow/attempt-storage.ts
+- [X] T039 [US3] Write the attempt before the POST, `depositId` after 201, delete it on a final status / 4xx / 404 in src/features/cashier/hooks/useDepositFlow.ts
+- [X] T040 [US3] Restore the attempt after hydration: with `depositId` → `pending` + polling; without → `unknown` in src/features/cashier/hooks/useDepositFlow.ts
 - [X] T041 [US3] Show the amount of the restored attempt in the locked field in src/features/cashier/components/DepositForm.tsx
 
 **Checkpoint**: User Story 3 works independently
@@ -137,7 +137,7 @@ description: "Task list for feature implementation: Cashier Screen"
 ### Implementation for User Story 4
 
 - [X] T042 [P] [US4] Implement `DepositHistory` (loading, empty, a list with badges and `<time>`, error keeping the data) in src/features/cashier/components/DepositHistory.tsx
-- [X] T043 [US4] Implement watching untracked `PENDING` deposits (refresh the history every 5 s, refetch the balance when they finish) in src/features/cashier/use-untracked-pending.ts
+- [X] T043 [US4] Implement watching untracked `PENDING` deposits (refresh the history every 5 s, refetch the balance when they finish) in src/features/cashier/hooks/useUntrackedPending.ts
 - [X] T044 [US4] Wire `useUntrackedPending` and the history into src/features/cashier/components/CashierScreen.tsx
 - [X] T045 [P] [US4] Implement the test API mode panel (cookie via `useSyncExternalStore`) in src/features/cashier/components/ApiScenarioPanel.tsx
 
@@ -154,7 +154,7 @@ description: "Task list for feature implementation: Cashier Screen"
 ### Implementation for User Story 5
 
 - [X] T046 [P] [US5] Wire the next-intl middleware for `/` and the locale pages (cookie → `Accept-Language` → English) with redirect tests in src/proxy.ts, src/proxy.test.ts
-- [X] T047 [P] [US5] Implement `LanguageSwitcher` (next-intl `Link`, endonyms, `hrefLang`, `lang`, `aria-current`) in src/features/cashier/components/LanguageSwitcher.tsx
+- [X] T047 [P] [US5] Implement `LanguageSwitcher` (next-intl `Link`, endonyms, `hrefLang`, `lang`, `aria-current`) in src/components/LanguageSwitcher.tsx
 - [X] T048 [US5] Format amounts and dates by language (`formatMoney(useLocale())`, `Intl.DateTimeFormat`) in src/features/cashier/components/CashierScreen.tsx, src/features/cashier/components/DepositHistory.tsx
 - [X] T049 [US5] 360 px responsiveness, targets ≥ 44 px, `:focus-visible`, `overflow-wrap`, `prefers-reduced-motion` in src/app/globals.css
 
@@ -183,7 +183,7 @@ description: "Task list for feature implementation: Cashier Screen"
 - **Setup (Phase 1)**: No dependencies - can start immediately
 - **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
 - **User Stories (Phase 3+)**: All depend on Foundational phase completion
-  - US1 is the base for US2 and US3 (they extend `use-deposit-flow.ts`, `DepositForm.tsx`, `DepositStatus.tsx`, the POST route)
+  - US1 is the base for US2 and US3 (they extend `useDepositFlow.ts`, `DepositForm.tsx`, `DepositStatus.tsx`, the POST route)
   - US4 and US5 depend only on Foundational + `CashierScreen` from US1
 - **Polish (Final Phase)**: Depends on all desired user stories being complete
 
@@ -219,7 +219,7 @@ Task: "Unit tests for parseAmount in src/shared/money/amount.test.ts"
 Task: "BalanceCard in src/features/cashier/components/BalanceCard.tsx"
 Task: "DepositForm in src/features/cashier/components/DepositForm.tsx"
 Task: "DepositStatus in src/features/cashier/components/DepositStatus.tsx"
-Task: "Key generator in src/features/cashier/idempotency-key.ts"
+Task: "Key generator in src/features/cashier/deposit-flow/idempotency-key.ts"
 ```
 
 ---

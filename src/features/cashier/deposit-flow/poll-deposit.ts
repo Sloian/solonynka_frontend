@@ -1,5 +1,5 @@
 import { isTerminalStatus } from "@/shared/api/contracts";
-import { fetchDeposit } from "./api-client";
+import { fetchDeposit } from "../api/api-client";
 import type { DepositOutcome } from "./deposit-machine";
 
 const POLL_INTERVAL_MS = 2_000;

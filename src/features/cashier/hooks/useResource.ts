@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ApiFailure, ApiResult } from "./api-client";
+import type { ApiFailure, ApiResult } from "../api/api-client";
 
 export interface Resource<T> {
   data?: T;

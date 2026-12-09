@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Deposit, DepositStatus } from "@/shared/api/contracts";
-import { fetchDeposit, type ApiFailure, type ApiResult } from "./api-client";
+import { fetchDeposit, type ApiFailure, type ApiResult } from "../api/api-client";
 import { nextPollDelay, pollUntilSettled } from "./poll-deposit";
 
-vi.mock("./api-client", () => ({ fetchDeposit: vi.fn() }));
+vi.mock("../api/api-client", () => ({ fetchDeposit: vi.fn() }));
 const fetchMock = vi.mocked(fetchDeposit);
 
 const withStatus = (status: DepositStatus): ApiResult<Deposit> => ({

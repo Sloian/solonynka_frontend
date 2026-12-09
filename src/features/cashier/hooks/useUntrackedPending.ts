@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import type { DepositList } from "@/shared/api/contracts";
-import type { Resource } from "./use-resource";
+import type { Resource } from "./useResource";
 
 const HISTORY_REFRESH_MS = 5_000;
 
