@@ -8,7 +8,7 @@
 
 ## Summary
 
-A single "Cashier" page (`/uk`, `/en`) with the balance, the top-up form, the status of the current deposit and
+A single "Cashier" page (`/uk`, `/en`, `/ru`) with the balance, the top-up form, the status of the current deposit and
 the history. The test API is Route Handlers in the same Next.js project with in-memory state and
 controlled failures (0.5–5 s delay, 500, "create and don't respond", status change after 3–8 s).
 
@@ -22,18 +22,21 @@ Technical approach (details in [research.md](research.md)):
   "possibly created" (timeout/network/5xx), status polling with a `setTimeout` chain and backoff,
   cancelling stale requests.
 - **Rendering**: a static shell per language (RSC + `generateStaticParams`), data on the client.
+- **i18n**: next-intl — the proxy picks the language (cookie → `Accept-Language` → `en`), the locale
+  comes from `next/root-params`, messages are one JSON file per namespace and language, components
+  read them with `useTranslations`.
 
 ## Technical Context
 
 **Language/Version**: TypeScript 5.9 (strict, target ES2022 for `BigInt` literals), Node.js ≥ 20.9 (tested on 22)
 
-**Primary Dependencies**: Next.js 16.5 (App Router, `cacheComponents: true`), React 19.3; no other
-runtime dependencies (state, requests, i18n are in-house code, see research.md R7)
+**Primary Dependencies**: Next.js 16.5 (App Router, `cacheComponents: true`), React 19.3, next-intl 4
+(routing, language negotiation, messages); state and requests are in-house code (see research.md R7)
 
 **Storage**: N/A — the test API state lives in process memory (`globalThis`); in the browser, `localStorage`
 for the unfinished attempt; the `mock_scenario` cookie for the test API mode
 
-**Testing**: Vitest 5 (unit: amount validation, cents, formatting, API store, i18n), Playwright
+**Testing**: Vitest 5 (unit: amount validation, cents, formatting, API store, language redirects, message parity), Playwright
 1.65 (e2e: lost response → retry → one deposit; Chromium, 360×740, keyboard only)
 
 **Target Platform**: modern browsers (last 2 versions of Chrome/Firefox/Safari, iOS Safari 16+);
@@ -47,7 +50,7 @@ stays interactive during slow responses (up to 5 s)
 **Constraints**: 8 s request timeout; status polling every 2 s → backoff up to 10 s; the history refreshes
 every 5 s only while there are untracked `PENDING` deposits; width from 360 px; targets ≥ 44 px; no `number` for money
 
-**Scale/Scope**: 1 screen, 4 endpoints, 2 languages, 1 user, up to 20 history entries; time limit — 4 h
+**Scale/Scope**: 1 screen, 4 endpoints, 3 languages, 1 user, up to 20 history entries; time limit — 4 h
 
 ## Constitution Check
 
@@ -59,9 +62,9 @@ every 5 s only while there are untracked `PENDING` deposits; width from 360 px; 
 | II. Server — source of truth | Balance only from `GET /api/balance`; server validation with the same module | ✅ | ✅ state machine without an optimistic balance |
 | III. Idempotent mutations | `Idempotency-Key` per attempt, stored before the request, atomic check on the server | ✅ | ✅ `contracts/cashier-api.md` §POST, `data-model.md` (IdempotencyRecord) |
 | IV. Explicit states, resilience | Timeout + abort; 6 UI states; 4xx ≠ 5xx/timeout; stale never overwrites new | ✅ | ✅ `contracts/ui-states.md` |
-| V. Accessibility, two languages | Typed uk/en dictionaries; 360 px; keyboard; `aria-live` | ✅ | ✅ `contracts/ui-states.md` (a11y) |
+| V. Accessibility, languages | uk/en/ru messages with the same keys and placeholders, typed keys; 360 px; keyboard; `aria-live` | ✅ | ✅ `contracts/ui-states.md` (a11y) |
 | VI. EARS and tests | FRs in EARS; unit tests for amount validation; "lost response" e2e | ✅ | ✅ `quickstart.md` |
-| VII. Simplicity | No state/request/i18n libraries; Vitest + Playwright are dev-only | ✅ | ✅ research.md R7 |
+| VII. Simplicity | No state/request libraries; next-intl replaces hand-written i18n; Vitest + Playwright are dev-only | ✅ | ✅ research.md R7 |
 
 No violations — Complexity Tracking is left empty.
 
@@ -88,12 +91,12 @@ specs/001-cashier-deposit-screen/
 
 ```text
 src/
-├── proxy.ts                          # "/" → "/uk" | "/en" by Accept-Language (FR-045)
+├── proxy.ts (+ proxy.test.ts)        # next-intl: "/" → "/uk" | "/en" | "/ru" by cookie / Accept-Language, else "/en" (FR-045)
 ├── app/
 │   ├── globals.css                   # mobile-first, 360 px, 44 px, focus-visible (FR-048, FR-049)
 │   ├── [locale]/
-│   │   ├── layout.tsx                # <html lang>, generateStaticParams, metadata
-│   │   ├── page.tsx                  # RSC: language check, dictionary → CashierScreen
+│   │   ├── layout.tsx                # <html lang>, generateStaticParams, metadata, NextIntlClientProvider
+│   │   ├── page.tsx                  # RSC: language check → CashierScreen
 │   │   └── not-found.tsx             # FR-047
 │   └── api/
 │       ├── balance/route.ts          # FR-001
@@ -109,9 +112,13 @@ src/
 │   ├── http.ts                       # json + no-store (FR-011)
 │   └── validation.ts                 # server-side body validation (FR-006, FR-018)
 ├── i18n/
-│   ├── config.ts (+ config.test.ts)  # locales, negotiateLocale, interpolate
-│   ├── get-dictionary.ts             # server-only
-│   └── dictionaries/{uk,en}.ts       # FR-044
+│   ├── @types/next-intl.d.ts         # message keys typed from locales/en
+│   ├── locales/{uk,en,ru}/*.json     # one file per namespace: meta, cashier, balance, form, deposit,
+│   │                                 # history, scenario, notFound (FR-044)
+│   ├── messages.ts (+ messages.test.ts)  # loads a locale's namespaces; every locale matches en
+│   ├── routing.ts                    # locales, default "en"
+│   ├── request.ts                    # locale from next/root-params → messages
+│   └── navigation.ts                 # locale-aware Link
 └── features/cashier/
     ├── api-client.ts                 # fetch + timeout + typed failures (FR-022, FR-026)
     ├── attempt-storage.ts            # attempt in localStorage (FR-020, FR-029)

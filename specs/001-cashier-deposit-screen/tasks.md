@@ -51,9 +51,9 @@ description: "Task list for feature implementation: Cashier Screen"
 - [X] T014 [P] Implement JSON responses with `Cache-Control: no-store` and the error format in src/server/mock-api/http.ts
 - [X] T015 [P] Implement `GET /api/balance` with `connection()` in src/app/api/balance/route.ts
 - [X] T016 [P] Implement `GET /api/deposits/:id` (404 for an unknown id) in src/app/api/deposits/[id]/route.ts
-- [X] T017 [P] Implement the i18n config (`LOCALES`, `negotiateLocale`, `interpolate`) and tests in src/i18n/config.ts, src/i18n/config.test.ts
-- [X] T018 [P] Create the `uk` (source of the `Dictionary` type) and `en: Dictionary` dictionaries, a server-only `getDictionary` in src/i18n/dictionaries/uk.ts, src/i18n/dictionaries/en.ts, src/i18n/get-dictionary.ts
-- [X] T019 Set up language routes: `generateStaticParams`, `<html lang>`, metadata, 404 in src/app/[locale]/layout.tsx, src/app/[locale]/not-found.tsx
+- [X] T017 [P] Configure next-intl: routing (`uk`, `en`, `ru`, default `en`), request config with the locale from `next/root-params`, locale-aware `Link`, the plugin in src/i18n/routing.ts, src/i18n/request.ts, src/i18n/navigation.ts, next.config.ts
+- [X] T018 [P] Create the messages — one JSON file per namespace for every language, keys typed from `en`, a test that every language matches `en` — in src/i18n/locales/{uk,en,ru}/*.json, src/i18n/messages.ts, src/i18n/messages.test.ts, src/i18n/@types/next-intl.d.ts
+- [X] T019 Set up language routes: `generateStaticParams`, `<html lang>`, metadata, `NextIntlClientProvider`, 404 in src/app/[locale]/layout.tsx, src/app/[locale]/not-found.tsx
 - [X] T020 [P] Implement the client `request()` with an 8 s timeout, typed failures and `isOutcomeUnknown` in src/features/cashier/api-client.ts
 - [X] T021 [P] Implement `useResource` (abort the previous request, keep data on error, `version`) in src/features/cashier/use-resource.ts
 - [X] T022 [P] Base styles: one column, cards, buttons, spinner in src/app/globals.css
@@ -145,17 +145,17 @@ description: "Task list for feature implementation: Cashier Screen"
 
 ---
 
-## Phase 7: User Story 5 - Two Languages, Narrow Screen and Keyboard (Priority: P5)
+## Phase 7: User Story 5 - Three Languages, Narrow Screen and Keyboard (Priority: P5)
 
-**Goal**: uk/en with switching, a redirect from `/` based on the browser, 360 px without scrolling, full keyboard operation.
+**Goal**: uk/en/ru with switching, a redirect from `/` based on the browser, 360 px without scrolling, full keyboard operation.
 
 **Independent Test**: quickstart #11–12; the e2e (T033) runs at 360 px using only the keyboard.
 
 ### Implementation for User Story 5
 
-- [X] T046 [P] [US5] Implement the `/` redirect by `Accept-Language` with `Vary` in src/proxy.ts
-- [X] T047 [P] [US5] Implement `LanguageSwitcher` (endonyms, `hrefLang`, `lang`, `aria-current`) in src/features/cashier/components/LanguageSwitcher.tsx
-- [X] T048 [US5] Format amounts and dates by language (`formatMoney(locale)`, `Intl.DateTimeFormat`) in src/features/cashier/components/CashierScreen.tsx, src/features/cashier/components/DepositHistory.tsx
+- [X] T046 [P] [US5] Wire the next-intl middleware for `/` and the locale pages (cookie → `Accept-Language` → English) with redirect tests in src/proxy.ts, src/proxy.test.ts
+- [X] T047 [P] [US5] Implement `LanguageSwitcher` (next-intl `Link`, endonyms, `hrefLang`, `lang`, `aria-current`) in src/features/cashier/components/LanguageSwitcher.tsx
+- [X] T048 [US5] Format amounts and dates by language (`formatMoney(useLocale())`, `Intl.DateTimeFormat`) in src/features/cashier/components/CashierScreen.tsx, src/features/cashier/components/DepositHistory.tsx
 - [X] T049 [US5] 360 px responsiveness, targets ≥ 44 px, `:focus-visible`, `overflow-wrap`, `prefers-reduced-motion` in src/app/globals.css
 
 **Checkpoint**: All user stories independently functional
@@ -169,9 +169,9 @@ description: "Task list for feature implementation: Cashier Screen"
 - [X] T050 [P] Remove create-next-app template leftovers (public/*.svg) from public/
 - [X] T051 [P] Write a one-page README.md: running, server/client, caching, risks, AI (FR-052)
 - [X] T052 Run the gates `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e`
-- [X] T053 Go through the quickstart.md manual scenarios in the browser (all modes, F5, 360 px, both languages)
+- [X] T053 Go through the quickstart.md manual scenarios in the browser (all modes, F5, 360 px, all languages)
 - [X] T054 [US4] Make the mode panel always open (`section` + `h2` instead of `details`) in src/features/cashier/components/ApiScenarioPanel.tsx (FR-010)
-- [X] T055 [P] [US4] Short mode names and a description of the selected mode (`hints`) in src/i18n/dictionaries/uk.ts and en.ts (FR-010, FR-044)
+- [X] T055 [P] [US4] Short mode names and a description of the selected mode (`hints`) in src/i18n/locales/*/scenario.json (FR-010, FR-044)
 - [X] T056 [US4] Style the mode `select`: colour dot, chevron, `appearance: base-select` with a fallback in src/app/globals.css; check with the mouse and keyboard at 360 px (FR-048, FR-049)
 
 ---

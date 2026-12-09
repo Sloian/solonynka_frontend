@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
-import type { CashierDictionary } from "@/i18n/dictionaries/uk";
 import {
   DEFAULT_MOCK_SCENARIO,
   isMockScenario,
@@ -39,18 +39,19 @@ const TONE: Record<MockScenario, "ok" | "warn" | "fail"> = {
   decline: "fail",
 };
 
-export function ApiScenarioPanel({ dict }: { dict: CashierDictionary["scenario"] }) {
+export function ApiScenarioPanel() {
+  const t = useTranslations("scenario");
   const scenario = useSyncExternalStore(subscribe, readScenario, () => DEFAULT_MOCK_SCENARIO);
 
   return (
     <section className="card scenario" aria-labelledby="scenario-title">
       <div className="scenario__intro">
-        <h2 id="scenario-title">{dict.title}</h2>
-        <p className="field__hint">{dict.description}</p>
+        <h2 id="scenario-title">{t("title")}</h2>
+        <p className="field__hint">{t("description")}</p>
       </div>
       <div className="scenario__field">
         <label htmlFor="api-scenario" className="field__label">
-          {dict.label}
+          {t("label")}
         </label>
         <div className="select" data-tone={TONE[scenario]}>
           <span className="select__dot" aria-hidden="true" />
@@ -65,7 +66,7 @@ export function ApiScenarioPanel({ dict }: { dict: CashierDictionary["scenario"]
           >
             {MOCK_SCENARIOS.map((s) => (
               <option key={s} value={s} data-tone={TONE[s]}>
-                {dict.options[s]}
+                {t(`options.${s}`)}
               </option>
             ))}
           </select>
@@ -74,7 +75,7 @@ export function ApiScenarioPanel({ dict }: { dict: CashierDictionary["scenario"]
           </svg>
         </div>
         <p id="api-scenario-hint" className="field__hint" aria-live="polite">
-          {dict.hints[scenario]}
+          {t(`hints.${scenario}`)}
         </p>
       </div>
     </section>

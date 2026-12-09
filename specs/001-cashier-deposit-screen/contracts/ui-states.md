@@ -1,15 +1,15 @@
 # Contract: UI States and Accessibility
 
-The feature's external "interface" for the user. Texts live in `src/i18n/dictionaries/{uk,en}.ts`
-(`en` is typed as `Dictionary` → a missing key = a compile error, FR-044). The texts below are the `en` ones.
+The feature's external "interface" for the user. Texts live in `src/i18n/locales/{uk,en,ru}/*.json`
+(one file per namespace; a key or placeholder that differs from `en` fails the tests, FR-044). The texts below are the `en` ones.
 
 ## Routes (FR-045, FR-047)
 
 | URL | Result |
 |---|---|
-| `/` | 307 → `/uk` or `/en` by `Accept-Language` (default `uk`), `Vary: Accept-Language` |
-| `/uk`, `/en` | static cashier shell, `<html lang>` = the language |
-| `/xx` (unknown language) | a "not found" page in both languages |
+| `/` | 307 → `/uk`, `/en` or `/ru` by the `NEXT_LOCALE` cookie, then `Accept-Language` (default `en`) |
+| `/uk`, `/en`, `/ru` | static cashier shell, `<html lang>` = the language |
+| `/xx` (unknown language) | a "not found" page in English (the fallback) with a link to `/`, which redirects to the user's language |
 
 ## "Balance" block (`section`, `aria-labelledby`, `aria-busy`)
 

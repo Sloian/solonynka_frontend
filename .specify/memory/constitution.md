@@ -6,7 +6,7 @@ Sync Impact Report
   - [PRINCIPLE_2_NAME] → II. The Server Is the Single Source of Truth
   - [PRINCIPLE_3_NAME] → III. Every Mutation Is Idempotent
   - [PRINCIPLE_4_NAME] → IV. Explicit States and Network Resilience
-  - [PRINCIPLE_5_NAME] → V. Accessibility and Two Languages
+  - [PRINCIPLE_5_NAME] → V. Accessibility and Languages
 - Added principles: VI. EARS Requirements and Testability, VII. Simplicity
 - Added sections: "Technology Constraints", "Development Workflow and Quality Gates"
 - Removed sections: none
@@ -65,15 +65,16 @@ means a double charge/credit.
 
 **Rationale**: the test API is deliberately slow, fails with 500 and loses responses.
 
-### V. Accessibility and Two Languages
+### V. Accessibility and Languages
 
-- All UI text comes from the `uk` and `en` dictionaries with the same typed structure;
-  a missing key is a compile error.
+- All UI text comes from the `uk`, `en` and `ru` message files with the same keys and placeholders;
+  a mismatch fails the tests, and message keys used in code are type-checked.
 - The screen MUST be usable at a width of 360 px without horizontal scrolling.
 - Every action MUST be keyboard accessible; focus is visible; touch targets are ≥ 44 px;
   state changes are announced via `aria-live`/`role="alert"`.
 
-**Rationale**: a direct requirement of the task; the cashier is used from a phone.
+**Rationale**: the task requires Ukrainian and English, Russian widens the audience; the cashier is
+used from a phone.
 
 ### VI. EARS Requirements and Testability
 

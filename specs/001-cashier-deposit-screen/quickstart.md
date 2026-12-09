@@ -9,16 +9,16 @@
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000 → redirects to /uk or /en
+npm run dev            # http://localhost:3000 → redirects to /uk, /en or /ru
 ```
 
 ## Automated checks
 
 | Command | What it proves | Expected |
 |---|---|---|
-| `npm run typecheck` | types, completeness of the `en` dictionary | 0 errors |
+| `npm run typecheck` | types, including message keys used in code | 0 errors |
 | `npm run lint` | React/Next rules | 0 errors |
-| `npm test` | amount validation (FR-012…FR-018), cents/formatting (FR-043), store idempotency and transitions (FR-004, FR-005, FR-008), language negotiation | all tests green |
+| `npm test` | amount validation (FR-012…FR-018), cents/formatting (FR-043), store idempotency and transitions (FR-004, FR-005, FR-008), language redirects (FR-045), every language has the same messages as `en` (FR-044) | all tests green |
 | `npm run test:e2e` | FR-051: lost response → "Retry" → exactly 1 new deposit, balance +25.00 once; 360 px; keyboard only | 1 passed |
 
 `test:e2e` starts its own dev server on port 3100 (`MOCK_SCENARIO=stable`, a separate
@@ -42,7 +42,7 @@ Mode details — [contracts/mock-scenarios.md](contracts/mock-scenarios.md); exp
 | 9 | `decline` | enter `15`, Enter | "Deposit of €15.00 was declined…", the balance did not change |
 | 10 | `random` | several deposits in a row | two entries for one attempt never appear; balance = sum of SUCCESS |
 | 11 | — | DevTools → 360 px; go through #2 and #4–5 using only Tab/Enter | no horizontal scrolling, focus is always visible |
-| 12 | — | switch to Українська | all texts in Ukrainian, `145,50 €`, the date in Ukrainian format; `/xx` → 404 |
+| 12 | — | switch to Українська, then Русский | all texts in that language, `145,50 €`, the date in that language's format; `/xx` → 404 |
 
 ## Checking the API manually
 

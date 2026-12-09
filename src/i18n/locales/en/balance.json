@@ -1,0 +1,9 @@
+{
+  "title": "Balance",
+  "loading": "Loading balance…",
+  "refresh": "Refresh",
+  "refreshing": "Refreshing…",
+  "error": "Could not load the balance.",
+  "staleError": "Could not refresh the balance. Showing the last known value.",
+  "retry": "Try again"
+}

@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
-import { DEFAULT_LOCALE, isLocale, LOCALES } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
 import "../globals.css";
 
 export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
+  return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
-  const { locale } = await params;
-  const { meta } = getDictionary(isLocale(locale) ? locale : DEFAULT_LOCALE);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
   return {
-    title: meta.title,
-    description: meta.description,
-    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
+    title: t("title"),
+    description: t("description"),
+    alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])) },
   };
 }
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[locale]">) {
-  const { locale } = await params;
+export default async function RootLayout({ children }: LayoutProps<"/[locale]">) {
   return (
-    // The 404 for an unknown locale renders inside this layout too.
-    <html lang={isLocale(locale) ? locale : DEFAULT_LOCALE}>
-      <body>{children}</body>
+    <html lang={await getLocale()}>
+      <body>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

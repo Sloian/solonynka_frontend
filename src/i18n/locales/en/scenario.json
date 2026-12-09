@@ -1,0 +1,21 @@
+{
+  "title": "Test API simulation",
+  "description": "The mode is stored in a cookie in this browser and applies to every API request.",
+  "label": "API mode",
+  "options": {
+    "random": "Random",
+    "stable": "Stable",
+    "slow": "Slow",
+    "error": "Always 500",
+    "timeout": "No response",
+    "decline": "Declined"
+  },
+  "hints": {
+    "random": "0.5–5 s delay, ~15% of requests get a 500, ~15% of new deposits get no response, ~20% are declined.",
+    "stable": "Fast responses, no errors, every deposit succeeds.",
+    "slow": "4–5 s delay, ~20% of deposits are declined.",
+    "error": "Every API request gets a 500; nothing changes on the server.",
+    "timeout": "The deposit is created but no response arrives. A retry with the same key gets it.",
+    "decline": "Fast responses, every deposit is declined."
+  }
+}

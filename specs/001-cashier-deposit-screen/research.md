@@ -16,7 +16,7 @@ the decisions on technologies and patterns that affect the design.
 
 ## R2. Where to render the balance and history
 
-- **Decision**: the server serves a static shell for `/uk` and `/en` (`generateStaticParams`), the balance and
+- **Decision**: the server serves a static shell for `/uk`, `/en` and `/ru` (`generateStaticParams`), the balance and
   history are loaded on the client.
 - **Rationale**: the data changes every few seconds and comes from a slow, unstable API
   (0.5–5 s, 500). Server rendering would either block the page or require Suspense streaming, and
@@ -69,21 +69,26 @@ the decisions on technologies and patterns that affect the design.
 
 ## R7. Libraries (principle VII)
 
-- **Decision**: no TanStack Query / SWR / next-intl / money libraries. An in-house `useResource`
-  (~70 lines), `useDepositFlow` (a state machine on `useReducer`), dictionary objects with a
-  `Dictionary` type, `BigInt` for cents.
-- **Rationale**: each mechanism is shorter than integrating a library and fully explainable in an
-  interview; translation completeness is checked by the compiler (`en: Dictionary`).
+- **Decision**: no TanStack Query / SWR / money libraries: an in-house `useResource` (~70 lines),
+  `useDepositFlow` (a state machine on `useReducer`), `BigInt` for cents. i18n uses next-intl with
+  one JSON file per namespace and language.
+- **Rationale**: the data and money mechanisms are shorter than integrating a library and fully
+  explainable in an interview. i18n is the opposite case: doing it in-house means parsing
+  `Accept-Language` q-values by hand and passing dictionaries through props, while next-intl gives
+  tested negotiation, a cookie that remembers the user's choice, `useTranslations` with typed keys,
+  and a setup any reviewer recognises. Message keys used in code are type-checked against `en`, and a
+  unit test keeps every other language's keys and placeholders in line with `en`.
 - **Alternatives considered**: TanStack Query (retry/refetchInterval/abort out of the box) — a good
   choice for a product, but it hides exactly the logic the task asks to show; `dinero.js` /
-  `big.js` — unnecessary for adding and comparing cents.
+  `big.js` — unnecessary for adding and comparing cents; hand-written typed dictionaries for i18n —
+  no dependency, but the negotiation and prop drilling read as more complex than the library.
 
 ## R8. Money formatting
 
 - **Decision**: `new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay:
   'narrowSymbol' }).format("120.50")`.
 - **Rationale**: Intl.NumberFormat v3 accepts a string as an exact decimal (no float). ICU for
-  `uk` shows the "EUR" code by default; `narrowSymbol` gives "€" in both languages (found by a unit test).
+  `uk` shows the "EUR" code by default; `narrowSymbol` gives "€" in every language (found by a unit test).
 - **Alternatives considered**: manual formatting with separators — duplicates CLDR and breaks across
   locales.
 
@@ -97,12 +102,19 @@ the decisions on technologies and patterns that affect the design.
 
 ## R10. Default language and routing
 
-- **Decision**: a `[locale]` segment (`/uk`, `/en`), `proxy.ts` (what middleware is called in Next 16)
-  redirects `/` by `Accept-Language` with `Vary: Accept-Language`; an unknown language → `notFound()`.
+- **Decision**: a `[locale]` segment (`/uk`, `/en`, `/ru`); the next-intl middleware in `proxy.ts` (what
+  middleware is called in Next 16) redirects `/` by the `NEXT_LOCALE` cookie, then `Accept-Language`,
+  falling back to `en`. The proxy runs only on `/` and the locale pages, so an unknown language (`/xx`)
+  reaches the page and gets `notFound()`. Server code reads the locale with `next/root-params`.
 - **Rationale**: the URL unambiguously sets the language (the link can be shared), pages stay
-  static.
-- **Alternatives considered**: the language in a cookie — makes the page dynamic; `redirects` in
-  `next.config` — no header negotiation.
+  static, because the locale comes from the root param and not from request headers. The cookie is
+  set only when the user picks a language other than the browser's, so the choice survives the next
+  visit to `/`. A user whose language is not supported is far more likely to read English than
+  Ukrainian.
+- **Alternatives considered**: reading the language cookie in the page — makes the page dynamic;
+  `redirects` in `next.config` — no header negotiation; always redirecting to `en` — Ukrainian-speaking
+  users would have to switch the language on every first visit; `setRequestLocale` in every layout and
+  page — deprecated in next-intl 4 in favour of `next/root-params`.
 
 ## R11. E2E strategy
 

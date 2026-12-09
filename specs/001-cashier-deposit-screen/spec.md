@@ -120,20 +120,20 @@ deposit, see an entry with its status.
 
 ---
 
-### User Story 5 - Two Languages, Narrow Screen and Keyboard (Priority: P5)
+### User Story 5 - Three Languages, Narrow Screen and Keyboard (Priority: P5)
 
-The user chooses Ukrainian or English, uses the cashier on a 360 px wide phone or
+The user chooses Ukrainian, English or Russian, uses the cashier on a 360 px wide phone or
 only from the keyboard.
 
 **Why this priority**: a direct requirement of the task; it affects all other stories but does not block them.
 
 **Independent Test**: at a width of 360 px, using only Tab/Enter, complete the top-up scenario
-in English and in Ukrainian.
+in each of the three languages.
 
 **Acceptance Scenarios**:
 
-1. **Given** a browser with English as its primary language, **When** the user opens the site root,
-   **Then** the English version opens; for other languages, the Ukrainian one.
+1. **Given** a browser with Ukrainian, English or Russian as its primary language, **When** the user opens the
+   site root, **Then** that version opens; for other languages, the English one.
 2. **Given** either version, **When** the user switches the language, **Then** all texts, amount and
    date formats match the chosen language.
 3. **Given** a screen width of 360 px, **When** the cashier is open, **Then** there is no horizontal scrolling
@@ -275,9 +275,9 @@ in English and in Ukrainian.
 
 #### Languages, 360 px, Keyboard
 
-- **FR-044**: The system **shall** have Ukrainian and English versions of all texts.
+- **FR-044**: The system **shall** have Ukrainian, English and Russian versions of all texts.
 - **FR-045**: **When** the user opens the site root, the system **shall** redirect them to the
-  language from the browser settings (Ukrainian if there is no match).
+  language from the browser settings (English if there is no match).
 - **FR-046**: The system **shall** provide a language switcher that marks the current language.
 - **FR-047**: **If** the language in the URL is not supported, **then** the system **shall** show a
   "not found" page.
@@ -327,7 +327,7 @@ in English and in Ukrainian.
   unknown) within 1 minute without changing code.
 - **SC-007**: At a width of 360 px there is no horizontal scrolling; the full top-up and
   retry scenario can be done using only the keyboard.
-- **SC-008**: 100% of UI texts are available in both languages.
+- **SC-008**: 100% of UI texts are available in all three languages.
 
 ## Assumptions
 
