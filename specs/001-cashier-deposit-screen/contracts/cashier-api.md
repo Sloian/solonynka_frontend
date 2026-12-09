@@ -1,10 +1,10 @@
 # Contract: Cashier test API
 
-Базовий шлях — той самий origin, що й сторінка. Усі відповіді: `Content-Type: application/json`,
-`Cache-Control: no-store` (FR-011). Суми — **рядки** з двома знаками після крапки.
-Затримки, 500 і «зависання» — за режимом: [mock-scenarios.md](mock-scenarios.md).
+The base path is the same origin as the page. All responses: `Content-Type: application/json`,
+`Cache-Control: no-store` (FR-011). Amounts are **strings** with two digits after the dot.
+Delays, 500s and "hangs" depend on the mode: [mock-scenarios.md](mock-scenarios.md).
 
-## Типи
+## Types
 
 ```ts
 type DepositStatus = "PENDING" | "SUCCESS" | "FAILED";
@@ -32,51 +32,51 @@ interface ApiErrorBody {
 
 ## GET /api/balance (FR-001)
 
-| Статус | Тіло |
+| Status | Body |
 |---|---|
 | 200 | `{ "amount": "120.50", "currency": "EUR" }` |
-| 500 | `ApiErrorBody` (`INTERNAL_ERROR`) — імітація збою |
+| 500 | `ApiErrorBody` (`INTERNAL_ERROR`) — simulated failure |
 
 ## GET /api/deposits (FR-002)
 
-| Статус | Тіло |
+| Status | Body |
 |---|---|
-| 200 | `{ "items": Deposit[] }` — до 20, найновіші першими |
+| 200 | `{ "items": Deposit[] }` — up to 20, newest first |
 | 500 | `ApiErrorBody` |
 
 ## POST /api/deposits (FR-003 … FR-006)
 
-Заголовки: `Content-Type: application/json`, `Idempotency-Key: <8–128 символів [A-Za-z0-9_-]>`.
-Тіло: `{ "amount": "20.00", "currency": "EUR" }` — `amount` **обов'язково рядок**; правила — як у
-формі (`parseAmount`), сервер нормалізує (`"20,5"` → `"20.50"`).
+Headers: `Content-Type: application/json`, `Idempotency-Key: <8–128 characters [A-Za-z0-9_-]>`.
+Body: `{ "amount": "20.00", "currency": "EUR" }` — `amount` **must be a string**; the rules are the same as in
+the form (`parseAmount`), the server normalises it (`"20,5"` → `"20.50"`).
 
-Порядок обробки: затримка → (можливий 500 до змін стану) → перевірка ключа → перевірка тіла →
-**синхронно**: пошук ключа / створення депозиту / збереження відповіді → (можливе «зависання»).
+Processing order: delay → (a possible 500 before any state change) → key check → body check →
+**synchronously**: look up the key / create the deposit / store the response → (a possible "hang").
 
-| Ситуація | Статус | Тіло / заголовки |
+| Situation | Status | Body / headers |
 |---|---|---|
-| Новий ключ, валідне тіло | 201 | `{ "id": "dep_…", "status": "PENDING" }` |
-| Той самий ключ, те саме тіло (повтор) | 201 | збережена перша відповідь + `Idempotent-Replayed: true`; новий депозит **не** створюється |
-| Той самий ключ, інше тіло | 422 | `IDEMPOTENCY_KEY_REUSED` |
-| Немає / некоректний ключ | 400 | `IDEMPOTENCY_KEY_REQUIRED` |
-| Невалідний JSON, сума не рядок / не за правилами, валюта ≠ EUR | 422 | `VALIDATION_ERROR`, `details` — причина |
-| Імітація збою | 500 | `INTERNAL_ERROR` (стан не змінено — повтор безпечний) |
-| Імітація втраченої відповіді | — | депозит **створено**, з'єднання утримується до відключення клієнта (≤ 60 с), потім `504 GATEWAY_TIMEOUT`, яку вже ніхто не читає |
+| New key, valid body | 201 | `{ "id": "dep_…", "status": "PENDING" }` |
+| Same key, same body (retry) | 201 | the stored first response + `Idempotent-Replayed: true`; **no** new deposit is created |
+| Same key, different body | 422 | `IDEMPOTENCY_KEY_REUSED` |
+| Missing / invalid key | 400 | `IDEMPOTENCY_KEY_REQUIRED` |
+| Invalid JSON, amount not a string / breaks the rules, currency ≠ EUR | 422 | `VALIDATION_ERROR`, `details` — the reason |
+| Simulated failure | 500 | `INTERNAL_ERROR` (state unchanged — a retry is safe) |
+| Simulated lost response | — | the deposit **is created**, the connection is held until the client disconnects (≤ 60 s), then `504 GATEWAY_TIMEOUT`, which nobody reads any more |
 
-Повтор (`replayed`) ніколи не «зависає» — спробу завжди можна завершити.
+A retry (`replayed`) never "hangs" — an attempt can always be completed.
 
 ## GET /api/deposits/:id (FR-007, FR-008)
 
-| Статус | Тіло |
+| Status | Body |
 |---|---|
-| 200 | `Deposit` із поточним статусом (переходи застосовуються при читанні) |
+| 200 | `Deposit` with its current status (transitions are applied on read) |
 | 404 | `NOT_FOUND` |
 | 500 | `ApiErrorBody` |
 
-## Клієнтська класифікація відповідей (FR-022, FR-025)
+## Client-side classification of responses (FR-022, FR-025)
 
-| Результат запиту створення | Висновок клієнта | Дія |
+| Result of the create request | Client's conclusion | Action |
 |---|---|---|
-| 201 з валідним тілом | створено | зберегти `depositId`, опитувати статус |
-| таймаут 8 с / обрив мережі / 5xx / 408 / 429 / невалідне 2xx-тіло | **можливо** створено | стан «результат невідомий», зберегти спробу, «Повторити» з тим самим ключем |
-| інші 4xx | **точно не** створено | видалити спробу, показати причину |
+| 201 with a valid body | created | store `depositId`, poll the status |
+| 8 s timeout / network failure / 5xx / 408 / 429 / invalid 2xx body | **possibly** created | the "outcome unknown" state, keep the attempt, "Retry" with the same key |
+| other 4xx | **definitely not** created | delete the attempt, show the reason |

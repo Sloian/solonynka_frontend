@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Екран «Каса» — баланс, поповнення та історія депозитів
+# Specification Quality Checklist: Cashier Screen — Balance, Top-Up and Deposit History
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-08
@@ -31,14 +31,14 @@
 
 ## Notes
 
-- Ітерація валідації 1: усі пункти пройдено.
-- «No implementation details»: стек (Next.js, React, TypeScript) і маршрути API присутні лише в
-  полі **Input** — це дослівний опис завдання. У вимогах лишилися класи відповідей сервера
-  (4xx / 5xx) у FR-022 і FR-025: завдання явно задає HTTP-контракт, а розрізнення «точно не
-  створено» / «можливо створено» без них неоднозначне. Точні маршрути, тіла й коди помилок винесено
-  в `contracts/` на етапі `/speckit-plan`.
-- FR-043 («без обчислень із плаваючою комою») — пряма вимога завдання («клієнт не рахує гроші через
-  number»), сформульована без назви типу мови.
-- Усі функціональні вимоги записано у форматі EARS (конституція, принцип VI).
-- Неоднозначності завдання розв'язано розумними припущеннями (розділ Assumptions), тому маркерів
-  [NEEDS CLARIFICATION] немає; `/speckit-clarify` можна пропустити.
+- Validation iteration 1: all items pass.
+- "No implementation details": the stack (Next.js, React, TypeScript) and the API routes appear only in
+  the **Input** field — it is the task description as given. The requirements keep the server response classes
+  (4xx / 5xx) in FR-022 and FR-025: the task explicitly defines the HTTP contract, and telling "definitely not
+  created" from "possibly created" is ambiguous without them. Exact routes, bodies and error codes were moved
+  to `contracts/` during `/speckit-plan`.
+- FR-043 ("without floating-point calculations") is a direct requirement of the task ("the client does not calculate money
+  with number"), phrased without naming a language type.
+- All functional requirements are written in EARS format (constitution, principle VI).
+- Ambiguities in the task were resolved with reasonable assumptions (the Assumptions section), so there are no
+  [NEEDS CLARIFICATION] markers; `/speckit-clarify` can be skipped.

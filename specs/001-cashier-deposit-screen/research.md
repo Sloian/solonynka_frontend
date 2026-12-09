@@ -1,115 +1,115 @@
-# Research: Екран «Каса»
+# Research: Cashier Screen
 
-Phase 0 для [plan.md](plan.md). Маркерів NEEDS CLARIFICATION у Technical Context не було; нижче —
-рішення щодо технологій і патернів, які впливають на дизайн.
+Phase 0 for [plan.md](plan.md). There were no NEEDS CLARIFICATION markers in the Technical Context; below are
+the decisions on technologies and patterns that affect the design.
 
-## R1. Cache Components у Next.js 16 і динамічність API
+## R1. Cache Components in Next.js 16 and API dynamism
 
-- **Decision**: лишити `cacheComponents: true` (дефолт `create-next-app` 16.5); кожен Route Handler
-  починається з `await connection()`; кожна відповідь API — `Cache-Control: no-store`.
-- **Rationale**: у цьому режимі GET-обробник, що не читає даних запиту, **пререндериться під час
-  збірки** (документація `node_modules/next/dist/docs/app/getting-started/route-handlers.md`,
-  розділ «With Cache Components»). Без `connection()` `GET /api/balance` міг би назавжди віддавати
-  баланс із моменту збірки. `export const dynamic = 'force-dynamic'` у цьому режимі не підтримується.
-- **Alternatives considered**: вимкнути `cacheComponents` (старіша модель) — відкинуто: статична
-  оболонка сторінок корисна, а явний `connection()` краще документує намір.
+- **Decision**: keep `cacheComponents: true` (the `create-next-app` 16.5 default); every Route Handler
+  starts with `await connection()`; every API response is `Cache-Control: no-store`.
+- **Rationale**: in this mode a GET handler that reads no request data **is prerendered at build
+  time** (docs: `node_modules/next/dist/docs/app/getting-started/route-handlers.md`,
+  section "With Cache Components"). Without `connection()`, `GET /api/balance` could forever return
+  the balance from build time. `export const dynamic = 'force-dynamic'` is not supported in this mode.
+- **Alternatives considered**: turning off `cacheComponents` (the older model) — rejected: a static
+  page shell is useful, and an explicit `connection()` documents the intent better.
 
-## R2. Де рендерити баланс та історію
+## R2. Where to render the balance and history
 
-- **Decision**: сервер віддає статичну оболонку `/uk` і `/en` (`generateStaticParams`), баланс та
-  історія завантажуються на клієнті.
-- **Rationale**: дані змінюються кожні кілька секунд і приходять із повільного нестабільного API
-  (0,5–5 с, 500). Серверний рендер або блокував би сторінку, або вимагав би Suspense-стрімінгу, а
-  потім усе одно клієнтського опитування — дубль логіки. Клієнтське завантаження дає явні стани
-  завантаження/помилки (FR-035, FR-038).
-- **Alternatives considered**: RSC + `<Suspense>` зі стрімінгом балансу — відкинуто (див. вище);
-  читати сховище напряму з RSC — обійшло б режими збоїв API.
+- **Decision**: the server serves a static shell for `/uk` and `/en` (`generateStaticParams`), the balance and
+  history are loaded on the client.
+- **Rationale**: the data changes every few seconds and comes from a slow, unstable API
+  (0.5–5 s, 500). Server rendering would either block the page or require Suspense streaming, and
+  then client-side polling anyway — duplicated logic. Client-side loading gives explicit loading/error
+  states (FR-035, FR-038).
+- **Alternatives considered**: RSC + `<Suspense>` with balance streaming — rejected (see above);
+  reading the store directly from an RSC — would bypass the API failure modes.
 
-## R3. Ідемпотентність створення депозиту
+## R3. Idempotent deposit creation
 
-- **Decision**: клієнт генерує UUID v4 на **спробу** (не на запит) і записує спробу в
-  `localStorage` до відправлення; сервер зберігає `key → {fingerprint(amount|currency), response}`
-  і виконує «перевірити ключ → створити депозит → зберегти відповідь» синхронно, без `await`.
-  Повтор з тим самим ключем і тілом → збережена відповідь (`201`, `Idempotent-Replayed: true`);
-  з іншим тілом → `422 IDEMPOTENCY_KEY_REUSED`.
-- **Rationale**: модель Stripe/IETF draft «Idempotency-Key». Event loop Node виконує синхронний
-  блок до кінця, тож два одночасні запити з одним ключем не можуть обидва пройти перевірку.
-- **Alternatives considered**: дедуплікація за сумою й часом — хибно зливає легітимні однакові
-  депозити; блокування кнопки без ключа — не захищає від втраченої відповіді й перезавантаження.
+- **Decision**: the client generates a UUID v4 per **attempt** (not per request) and writes the attempt to
+  `localStorage` before sending; the server stores `key → {fingerprint(amount|currency), response}`
+  and runs "check the key → create the deposit → store the response" synchronously, without `await`.
+  A retry with the same key and body → the stored response (`201`, `Idempotent-Replayed: true`);
+  with a different body → `422 IDEMPOTENCY_KEY_REUSED`.
+- **Rationale**: the Stripe / IETF draft "Idempotency-Key" model. The Node event loop runs a synchronous
+  block to completion, so two concurrent requests with the same key cannot both pass the check.
+- **Alternatives considered**: deduplicating by amount and time — wrongly merges legitimate identical
+  deposits; disabling the button without a key — does not protect against a lost response or a reload.
 
-## R4. Класифікація збоїв на клієнті
+## R4. Failure classification on the client
 
 - **Decision**: `timeout | network | aborted | invalid-response | http(status, code)`;
-  «результат невідомий» = таймаут, мережа, невалідна 2xx-відповідь, 5xx, 408, 429; інші 4xx —
-  «точно не створено».
-- **Rationale**: для мутації важливо не «чи була помилка», а «чи міг сервер виконати дію». Тестове
-  API генерує 500 до змін стану, але клієнт не має на це покладатися.
-- **Alternatives considered**: показувати будь-яку помилку як «не вдалося» й дозволити нову
-  спробу — саме так виникають подвійні депозити.
+  "outcome unknown" = timeout, network, invalid 2xx response, 5xx, 408, 429; other 4xx —
+  "definitely not created".
+- **Rationale**: for a mutation what matters is not "was there an error" but "could the server have done it". The test
+  API generates 500 before any state change, but the client must not rely on that.
+- **Alternatives considered**: showing any error as "failed" and allowing a new
+  attempt — exactly how double deposits happen.
 
-## R5. Опитування статусу
+## R5. Status polling
 
-- **Decision**: ланцюжок `setTimeout` (2 с; при помилках 4 → 8 → 10 с), `AbortController` на
-  unmount; ліниві переходи статусів на сервері (перевірка `settleAt` при кожному читанні).
-- **Rationale**: `setInterval` накладає запити, коли відповідь довша за інтервал (до 5 с). Лінивий
-  перехід на сервері не потребує таймерів, детермінований у тестах (`now` передається явно) і
-  гарантує одноразове зарахування.
-- **Alternatives considered**: SSE/WebSocket — надмірно для тестового API; `setTimeout` на сервері
-  для зміни статусу — гонки з читаннями, витік таймерів при HMR.
+- **Decision**: a `setTimeout` chain (2 s; on errors 4 → 8 → 10 s), `AbortController` on
+  unmount; lazy status transitions on the server (`settleAt` is checked on every read).
+- **Rationale**: `setInterval` overlaps requests when a response takes longer than the interval (up to 5 s). A lazy
+  transition on the server needs no timers, is deterministic in tests (`now` is passed explicitly) and
+  guarantees a single credit.
+- **Alternatives considered**: SSE/WebSocket — overkill for a test API; a server-side `setTimeout`
+  to change the status — races with reads, leaking timers on HMR.
 
-## R6. Відновлення після перезавантаження
+## R6. Recovery after a reload
 
-- **Decision**: спроба з `depositId` → автоматично продовжити опитування; спроба без `depositId` →
-  стан «результат невідомий» і **ручний** «Повторити».
-- **Rationale**: стан API живе в пам'яті; після перезапуску сервера автоматичний повтор старої
-  спроби створив би депозит, якого користувач уже не чекає. Ручний повтор — свідома дія, і він
-  безпечний завдяки ключу.
-- **Alternatives considered**: автоматичний повтор при завантаженні — зручніше, але ризиковано
-  (див. вище); окремий ендпоінт «знайти депозит за ключем» — розширює контракт із завдання.
+- **Decision**: an attempt with a `depositId` → resume polling automatically; an attempt without a `depositId` →
+  the "outcome unknown" state and a **manual** "Retry".
+- **Rationale**: the API state lives in memory; after a server restart, an automatic retry of an old
+  attempt would create a deposit the user no longer expects. A manual retry is a deliberate action, and it is
+  safe thanks to the key.
+- **Alternatives considered**: an automatic retry on load — more convenient, but risky
+  (see above); a separate "find deposit by key" endpoint — extends the contract given in the task.
 
-## R7. Бібліотеки (принцип VII)
+## R7. Libraries (principle VII)
 
-- **Decision**: без TanStack Query / SWR / next-intl / бібліотек грошей. Власний `useResource`
-  (~70 рядків), `useDepositFlow` (стан-машина на `useReducer`), словники-об'єкти з типом
-  `Dictionary`, `BigInt` для центів.
-- **Rationale**: кожен механізм коротший за інтеграцію бібліотеки, повністю пояснюваний на
-  інтерв'ю; повнота перекладів перевіряється компілятором (`en: Dictionary`).
-- **Alternatives considered**: TanStack Query (retry/refetchInterval/abort з коробки) — добрий
-  вибір для продукту, але приховує саме ту логіку, яку завдання просить показати; `dinero.js` /
-  `big.js` — зайве для додавання і порівняння центів.
+- **Decision**: no TanStack Query / SWR / next-intl / money libraries. An in-house `useResource`
+  (~70 lines), `useDepositFlow` (a state machine on `useReducer`), dictionary objects with a
+  `Dictionary` type, `BigInt` for cents.
+- **Rationale**: each mechanism is shorter than integrating a library and fully explainable in an
+  interview; translation completeness is checked by the compiler (`en: Dictionary`).
+- **Alternatives considered**: TanStack Query (retry/refetchInterval/abort out of the box) — a good
+  choice for a product, but it hides exactly the logic the task asks to show; `dinero.js` /
+  `big.js` — unnecessary for adding and comparing cents.
 
-## R8. Форматування грошей
+## R8. Money formatting
 
 - **Decision**: `new Intl.NumberFormat(locale, { style: 'currency', currency, currencyDisplay:
   'narrowSymbol' }).format("120.50")`.
-- **Rationale**: Intl.NumberFormat v3 приймає рядок як точне десяткове число (без float). ICU для
-  `uk` за замовчуванням показує код «EUR»; `narrowSymbol` дає «€» в обох мовах (знайдено юніт-тестом).
-- **Alternatives considered**: ручне форматування з роздільниками — дублює CLDR і ламається на
-  локалях.
+- **Rationale**: Intl.NumberFormat v3 accepts a string as an exact decimal (no float). ICU for
+  `uk` shows the "EUR" code by default; `narrowSymbol` gives "€" in both languages (found by a unit test).
+- **Alternatives considered**: manual formatting with separators — duplicates CLDR and breaks across
+  locales.
 
-## R9. Доступність під час блокування форми
+## R9. Accessibility while the form is locked
 
-- **Decision**: поле — `readOnly`, кнопка — `aria-disabled` (а не `disabled`), поки спроба відкрита;
-  при переході в «результат невідомий» фокус переходить на «Повторити».
-- **Rationale**: `disabled` на елементі у фокусі скидає фокус на `<body>` — користувач клавіатури
-  губиться посеред сценарію. Повторний Enter у `readOnly`-полі ловиться синхронною перевіркою.
-- **Alternatives considered**: `disabled` + ручне повернення фокусу — більше коду, мерехтіння фокусу.
+- **Decision**: the field is `readOnly`, the button is `aria-disabled` (not `disabled`) while an attempt is open;
+  on entering "outcome unknown", focus moves to "Retry".
+- **Rationale**: `disabled` on a focused element drops focus to `<body>` — a keyboard user
+  gets lost mid-scenario. A repeated Enter in a `readOnly` field is caught by a synchronous check.
+- **Alternatives considered**: `disabled` + restoring focus manually — more code, focus flicker.
 
-## R10. Мова за замовчуванням і маршрутизація
+## R10. Default language and routing
 
-- **Decision**: сегмент `[locale]` (`/uk`, `/en`), `proxy.ts` (так у Next 16 називається middleware)
-  перенаправляє `/` за `Accept-Language` з `Vary: Accept-Language`; невідома мова → `notFound()`.
-- **Rationale**: URL однозначно задає мову (можна поділитися посиланням), сторінки лишаються
-  статичними.
-- **Alternatives considered**: мова в cookie — робить сторінку динамічною; `redirects` у
-  `next.config` — без переговорів за заголовком.
+- **Decision**: a `[locale]` segment (`/uk`, `/en`), `proxy.ts` (what middleware is called in Next 16)
+  redirects `/` by `Accept-Language` with `Vary: Accept-Language`; an unknown language → `notFound()`.
+- **Rationale**: the URL unambiguously sets the language (the link can be shared), pages stay
+  static.
+- **Alternatives considered**: the language in a cookie — makes the page dynamic; `redirects` in
+  `next.config` — no header negotiation.
 
-## R11. E2E-стратегія
+## R11. E2E strategy
 
-- **Decision**: окремий dev-сервер Playwright на порту 3100 з `NEXT_DIST_DIR=.next-e2e`,
-  `MOCK_SCENARIO=stable`, `MOCK_SETTLE_*=1000–2000`, `NEXT_PUBLIC_API_TIMEOUT_MS=3000`; тест вмикає
-  режим `timeout` через cookie — сервер **справді** створює депозит і не відповідає.
-- **Rationale**: перевіряється весь ланцюг (сервер + таймаут клієнта + повтор із ключем), а не
-  підмінена відповідь; окрема директорія збірки не конфліктує з `npm run dev`.
-- **Alternatives considered**: `page.route()` з `route.abort()` — детермінованіше, але не перевіряє
-  режим «створити й не відповісти» тестового API.
+- **Decision**: a separate Playwright dev server on port 3100 with `NEXT_DIST_DIR=.next-e2e`,
+  `MOCK_SCENARIO=stable`, `MOCK_SETTLE_*=1000–2000`, `NEXT_PUBLIC_API_TIMEOUT_MS=3000`; the test turns on
+  the `timeout` mode via a cookie — the server **really** creates the deposit and does not respond.
+- **Rationale**: the whole chain is tested (server + client timeout + retry with the key), not
+  a stubbed response; a separate build directory does not conflict with `npm run dev`.
+- **Alternatives considered**: `page.route()` with `route.abort()` — more deterministic, but does not test
+  the test API's "create and don't respond" mode.

@@ -1,7 +1,7 @@
 # Cashier — Frontend Developer test task
 
 Next.js 16 (App Router), React 19, TypeScript. The test API lives in the same project and keeps its state
-in memory. Spec (Spec Kit, EARS requirements, in Ukrainian): [`specs/001-cashier-deposit-screen/`](specs/001-cashier-deposit-screen/spec.md).
+in memory. Spec (Spec Kit, EARS requirements): [`specs/001-cashier-deposit-screen/`](specs/001-cashier-deposit-screen/spec.md).
 
 ```bash
 npm install && npm run dev        # http://localhost:3000 → /uk or /en

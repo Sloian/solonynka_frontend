@@ -1,26 +1,26 @@
-# Contract: Режими тестового API (FR-009, FR-010)
+# Contract: Test API Modes (FR-009, FR-010)
 
-Режим визначається так: cookie `mock_scenario` → змінна середовища `MOCK_SCENARIO` → `random`.
-Cookie встановлює панель «Симуляція тестового API» внизу сторінки.
+The mode is resolved as: the `mock_scenario` cookie → the `MOCK_SCENARIO` environment variable → `random`.
+The cookie is set by the "Test API simulation" panel at the bottom of the page.
 
-| Режим | Затримка | 500 | POST з **новим** ключем | Результат депозиту |
+| Mode | Delay | 500 | POST with a **new** key | Deposit outcome |
 |---|---|---|---|---|
-| `random` (дефолт) | 0,5–5 с | ~15 % запитів | ~15 %: створити й не відповісти | 80 % SUCCESS / 20 % FAILED |
-| `stable` | 0,1–0,4 с | — | відповідає | SUCCESS |
-| `slow` | 4–5 с | — | відповідає | 80 / 20 |
-| `error` | 0,1–0,4 с | кожен запит | — | — |
-| `timeout` | 0,1–0,4 с | — | завжди створити й не відповісти | SUCCESS |
-| `decline` | 0,1–0,4 с | — | відповідає | FAILED |
+| `random` (default) | 0.5–5 s | ~15% of requests | ~15%: create and don't respond | 80% SUCCESS / 20% FAILED |
+| `stable` | 0.1–0.4 s | — | responds | SUCCESS |
+| `slow` | 4–5 s | — | responds | 80 / 20 |
+| `error` | 0.1–0.4 s | every request | — | — |
+| `timeout` | 0.1–0.4 s | — | always create and don't respond | SUCCESS |
+| `decline` | 0.1–0.4 s | — | responds | FAILED |
 
-- Час обробки депозиту (`PENDING` → кінцевий): 3–8 с; змінюється `MOCK_SETTLE_MIN_MS` / `MOCK_SETTLE_MAX_MS`.
-- 500 генерується **до** будь-яких змін стану.
-- «Не відповісти» стосується лише створення нового депозиту; повтор із тим самим ключем відповідає.
+- Deposit processing time (`PENDING` → final): 3–8 s; changed with `MOCK_SETTLE_MIN_MS` / `MOCK_SETTLE_MAX_MS`.
+- A 500 is generated **before** any state change.
+- "Don't respond" applies only to creating a new deposit; a retry with the same key gets a response.
 
-## Змінні середовища
+## Environment variables
 
-| Змінна | Дефолт | Призначення |
+| Variable | Default | Purpose |
 |---|---|---|
-| `MOCK_SCENARIO` | `random` | режим для всіх запитів без cookie |
-| `MOCK_SETTLE_MIN_MS` / `MOCK_SETTLE_MAX_MS` | `3000` / `8000` | час обробки депозиту |
-| `NEXT_PUBLIC_API_TIMEOUT_MS` | `8000` | таймаут клієнтського запиту (вбудовується при збірці) |
-| `NEXT_DIST_DIR` | `.next` | окрема директорія збірки для e2e-сервера |
+| `MOCK_SCENARIO` | `random` | the mode for all requests without the cookie |
+| `MOCK_SETTLE_MIN_MS` / `MOCK_SETTLE_MAX_MS` | `3000` / `8000` | deposit processing time |
+| `NEXT_PUBLIC_API_TIMEOUT_MS` | `8000` | client request timeout (inlined at build time) |
+| `NEXT_DIST_DIR` | `.next` | a separate build directory for the e2e server |

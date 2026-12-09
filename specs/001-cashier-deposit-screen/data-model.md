@@ -1,99 +1,99 @@
-# Data Model: Екран «Каса»
+# Data Model: Cashier Screen
 
-Сутності з [spec.md](spec.md) → Key Entities. Формат на дроті — [contracts/cashier-api.md](contracts/cashier-api.md).
+Entities from [spec.md](spec.md) → Key Entities. Wire format — [contracts/cashier-api.md](contracts/cashier-api.md).
 
-## Money (значення)
+## Money (value)
 
-| Поле | Тип | Правила |
+| Field | Type | Rules |
 |---|---|---|
-| `amount` | string | канонічний вигляд `^\d+\.\d{2}$` (`"120.50"`); ніколи не `number` |
-| `currency` | `"EUR"` | єдина валюта |
+| `amount` | string | canonical form `^\d+\.\d{2}$` (`"120.50"`); never a `number` |
+| `currency` | `"EUR"` | the only currency |
 
-- Обчислення: `toCents("120.50") → 12050n`, `fromCents(12050n) → "120.50"` (`BigInt`).
-- Показ: `Intl.NumberFormat(locale, { style: 'currency', currencyDisplay: 'narrowSymbol' })` з рядком.
+- Calculations: `toCents("120.50") → 12050n`, `fromCents(12050n) → "120.50"` (`BigInt`).
+- Display: `Intl.NumberFormat(locale, { style: 'currency', currencyDisplay: 'narrowSymbol' })` with a string.
 
-## DepositAmountInput (правила перевірки, FR-012…FR-018)
+## DepositAmountInput (validation rules, FR-012…FR-018)
 
 `parseAmount(input: string) → { ok: true, amount: "20.00", cents: 2000n } | { ok: false, error }`
 
-| Порядок | Перевірка | Помилка |
+| Order | Check | Error |
 |---|---|---|
-| 1 | `trim()` порожній | `required` |
-| 2 | не відповідає `^(\d+)(?:[.,](\d+))?$` (лише ASCII-цифри) | `format` |
-| 3 | дробова частина > 2 цифр | `precision` |
+| 1 | `trim()` is empty | `required` |
+| 2 | does not match `^(\d+)(?:[.,](\d+))?$` (ASCII digits only) | `format` |
+| 3 | fractional part > 2 digits | `precision` |
 | 4 | `cents < 1000n` | `min` |
 | 5 | `cents > 100000n` | `max` |
 
-Нормалізація: роздільник → `.`, доповнення до 2 знаків, зняття провідних нулів через `BigInt`.
+Normalisation: separator → `.`, padding to 2 decimals, leading zeros stripped via `BigInt`.
 
-## Balance (сервер)
+## Balance (server)
 
-| Поле | Тип | Правила |
+| Field | Type | Rules |
 |---|---|---|
-| `balanceCents` | bigint | початково `12050n`; змінюється **лише** при переході депозиту `PENDING → SUCCESS` |
+| `balanceCents` | bigint | initially `12050n`; changes **only** when a deposit moves `PENDING → SUCCESS` |
 
-## Deposit (сервер, FR-002, FR-007, FR-008)
+## Deposit (server, FR-002, FR-007, FR-008)
 
-| Поле | Тип | Правила |
+| Field | Type | Rules |
 |---|---|---|
-| `id` | string | `dep_<uuid>` — не послідовний, щоб `id` зі сховища браузера не збігся з чужим після перезапуску |
-| `amountCents` | bigint | з канонічної суми |
+| `id` | string | `dep_<uuid>` — not sequential, so an `id` from browser storage cannot match someone else's after a restart |
+| `amountCents` | bigint | from the canonical amount |
 | `currency` | `"EUR"` | |
-| `status` | `PENDING \| SUCCESS \| FAILED` | див. переходи |
-| `createdAt` / `updatedAt` | epoch ms (на дроті — ISO 8601) | `updatedAt = settleAt` після переходу |
-| `settleAt` | epoch ms | `createdAt + 3…8 с` (`MOCK_SETTLE_MIN_MS`/`MAX_MS`) |
-| `outcome` | `SUCCESS \| FAILED` | обирається при створенні за режимом тестового API |
+| `status` | `PENDING \| SUCCESS \| FAILED` | see transitions |
+| `createdAt` / `updatedAt` | epoch ms (ISO 8601 on the wire) | `updatedAt = settleAt` after the transition |
+| `settleAt` | epoch ms | `createdAt + 3…8 s` (`MOCK_SETTLE_MIN_MS`/`MAX_MS`) |
+| `outcome` | `SUCCESS \| FAILED` | chosen at creation according to the test API mode |
 
-**Переходи статусу** (ліниві: застосовуються при будь-якому читанні, коли `now ≥ settleAt`):
+**Status transitions** (lazy: applied on any read once `now ≥ settleAt`):
 
 ```text
-PENDING ──(now ≥ settleAt, outcome = SUCCESS)──▶ SUCCESS   + balanceCents += amountCents (рівно 1 раз)
+PENDING ──(now ≥ settleAt, outcome = SUCCESS)──▶ SUCCESS   + balanceCents += amountCents (exactly once)
 PENDING ──(now ≥ settleAt, outcome = FAILED)───▶ FAILED
-SUCCESS, FAILED — кінцеві, не змінюються
+SUCCESS, FAILED — final, never change
 ```
 
-## IdempotencyRecord (сервер, FR-004, FR-005)
+## IdempotencyRecord (server, FR-004, FR-005)
 
-| Поле | Тип | Правила |
+| Field | Type | Rules |
 |---|---|---|
-| ключ мапи | string | заголовок `Idempotency-Key`, `^[A-Za-z0-9_-]{8,128}$` |
-| `fingerprint` | string | `"<amount>\|<currency>"` після нормалізації |
-| `response` | `{ id, status: "PENDING" }` | перша відповідь; повертається на повтори без змін |
+| map key | string | the `Idempotency-Key` header, `^[A-Za-z0-9_-]{8,128}$` |
+| `fingerprint` | string | `"<amount>\|<currency>"` after normalisation |
+| `response` | `{ id, status: "PENDING" }` | the first response; returned unchanged on retries |
 
-Інваріант: перевірка ключа, створення `Deposit` і запис `IdempotencyRecord` — один синхронний блок.
+Invariant: checking the key, creating the `Deposit` and writing the `IdempotencyRecord` are one synchronous block.
 
-## DepositAttempt (браузер, `localStorage["cashier:deposit-attempt:v1"]`, FR-020, FR-027…FR-030)
+## DepositAttempt (browser, `localStorage["cashier:deposit-attempt:v1"]`, FR-020, FR-027…FR-030)
 
-| Поле | Тип | Правила |
+| Field | Type | Rules |
 |---|---|---|
-| `key` | string | UUID v4, генерується один раз на спробу |
-| `amount` | string | канонічна сума, проходить `parseAmount` |
+| `key` | string | UUID v4, generated once per attempt |
+| `amount` | string | canonical amount, passes `parseAmount` |
 | `currency` | `"EUR"` | |
 | `createdAt` | ISO 8601 | |
-| `depositId` | string? | з'являється після `201` |
+| `depositId` | string? | appears after `201` |
 
-- Записується **до** POST; оновлюється `depositId` після `201`; видаляється при кінцевому статусі,
-  4xx або `404` під час опитування.
-- Невалідний JSON / невідома структура → видаляється (FR-029).
+- Written **before** the POST; `depositId` is added after `201`; deleted on a final status,
+  a 4xx or a `404` while polling.
+- Invalid JSON / unknown shape → deleted (FR-029).
 
-## DepositFlowState (клієнт, стан-машина `use-deposit-flow.ts`)
+## DepositFlowState (client, the `use-deposit-flow.ts` state machine)
 
 ```text
-idle ──submit(валідна сума)──▶ submitting
+idle ──submit(valid amount)──▶ submitting
 submitting ──201──▶ pending
 submitting ──timeout | network | 5xx | invalid 2xx──▶ unknown
 submitting ──4xx──▶ rejected
-unknown ──retry (той самий key)──▶ submitting
-pending ──GET = PENDING──▶ pending          (помилка → pollFailures+1, backoff)
+unknown ──retry (same key)──▶ submitting
+pending ──GET = PENDING──▶ pending          (error → pollFailures+1, backoff)
 pending ──GET = SUCCESS | FAILED──▶ settled
 pending ──GET = 404──▶ lost
-settled | rejected | lost ──submit──▶ submitting (нова спроба, новий key)
-[mount] спроба з depositId ──▶ pending;  спроба без depositId ──▶ unknown
+settled | rejected | lost ──submit──▶ submitting (new attempt, new key)
+[mount] attempt with depositId ──▶ pending;  attempt without depositId ──▶ unknown
 ```
 
-«Відкрита» спроба (`submitting | unknown | pending`) блокує форму (FR-024).
+An "open" attempt (`submitting | unknown | pending`) locks the form (FR-024).
 
 ## MockScenario (cookie `mock_scenario` → env `MOCK_SCENARIO` → `random`)
 
-`random | stable | slow | error | timeout | decline` — поведінка в
+`random | stable | slow | error | timeout | decline` — behaviour in
 [contracts/mock-scenarios.md](contracts/mock-scenarios.md).

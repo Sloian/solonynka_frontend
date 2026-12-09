@@ -1,54 +1,54 @@
-# Quickstart: перевірка екрана «Каса»
+# Quickstart: Checking the Cashier Screen
 
-## Передумови
+## Prerequisites
 
-- Node.js ≥ 20.9 (перевірено на 22), npm.
-- Для e2e — Chromium для Playwright: `npx playwright install chromium`.
+- Node.js ≥ 20.9 (tested on 22), npm.
+- For e2e — Chromium for Playwright: `npx playwright install chromium`.
 
-## Запуск
+## Run
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000 → перенаправить на /uk або /en
+npm run dev            # http://localhost:3000 → redirects to /uk or /en
 ```
 
-## Автоматичні перевірки
+## Automated checks
 
-| Команда | Що доводить | Очікування |
+| Command | What it proves | Expected |
 |---|---|---|
-| `npm run typecheck` | типи, повнота словника `en` | 0 помилок |
-| `npm run lint` | правила React/Next | 0 помилок |
-| `npm test` | перевірка суми (FR-012…FR-018), центи/форматування (FR-043), ідемпотентність і переходи сховища (FR-004, FR-005, FR-008), вибір мови | усі тести зелені |
-| `npm run test:e2e` | FR-051: втрачена відповідь → «Повторити» → рівно 1 новий депозит, баланс +25,00 один раз; 360 px; лише клавіатура | 1 passed |
+| `npm run typecheck` | types, completeness of the `en` dictionary | 0 errors |
+| `npm run lint` | React/Next rules | 0 errors |
+| `npm test` | amount validation (FR-012…FR-018), cents/formatting (FR-043), store idempotency and transitions (FR-004, FR-005, FR-008), language negotiation | all tests green |
+| `npm run test:e2e` | FR-051: lost response → "Retry" → exactly 1 new deposit, balance +25.00 once; 360 px; keyboard only | 1 passed |
 
-`test:e2e` сам піднімає окремий dev-сервер на порту 3100 (`MOCK_SCENARIO=stable`, окрема директорія
-`.next-e2e`), тож може працювати паралельно з `npm run dev`.
+`test:e2e` starts its own dev server on port 3100 (`MOCK_SCENARIO=stable`, a separate
+`.next-e2e` directory), so it can run alongside `npm run dev`.
 
-## Ручні сценарії (режим — панель «Симуляція тестового API» внизу сторінки)
+## Manual scenarios (the mode is set in the "Test API simulation" panel at the bottom of the page)
 
-Деталі режимів — [contracts/mock-scenarios.md](contracts/mock-scenarios.md); очікувані тексти —
+Mode details — [contracts/mock-scenarios.md](contracts/mock-scenarios.md); expected texts —
 [contracts/ui-states.md](contracts/ui-states.md).
 
-| # | Режим | Дія | Очікування |
+| # | Mode | Action | Expected |
 |---|---|---|---|
-| 1 | будь-який, свіжий сервер | відкрити `/uk` | спінери в балансі й історії → `120,50 €`, «Депозитів ще немає» |
-| 2 | `stable` | ввести `25`, Enter | «Створюємо…» → «обробляється» → через 3–8 с «зараховано», баланс `145,50 €` (із сервера), запис в історії |
-| 3 | будь-який | ввести `9,99`, `1000,01`, `10,123`, `abc`, порожньо | помилка під полем, фокус у полі, запиту в Network немає |
-| 4 | `timeout` | ввести `30`, Enter; дочекатися 8 с | «Немає відповіді від сервера…», фокус на «Повторити»; в історії вже видно `PENDING` на 30 € |
-| 5 | після №4 | натиснути «Повторити» | «обробляється» → «зараховано»; в історії **один** депозит на 30 € |
-| 6 | `stable` | ввести `40`, Enter і одразу F5 | після перезавантаження: «Депозит на 40,00 € обробляється» → «зараховано» |
-| 7 | `timeout` | ввести `50`, Enter і F5 до відповіді | «результат невідомий» із сумою 50 € і «Повторити» |
-| 8 | `error` | натиснути «Оновити» баланс | старе значення приглушене + «Не вдалося оновити баланс…»; «Спробувати ще» |
-| 9 | `decline` | ввести `15`, Enter | «Депозит на 15,00 € відхилено…», баланс не змінився |
-| 10 | `random` | кілька депозитів поспіль | ніколи не з'являється два записи на одну спробу; баланс = сума SUCCESS |
-| 11 | — | DevTools → 360 px; пройти №2 і №4–5 лише Tab/Enter | без горизонтальної прокрутки, фокус видно завжди |
-| 12 | — | перемкнути на English | усі тексти англійською, `€145.50`, дата в англійському форматі; `/xx` → 404 |
+| 1 | any, fresh server | open `/en` | spinners in the balance and history → `€120.50`, "No deposits yet" |
+| 2 | `stable` | enter `25`, Enter | "Creating a deposit…" → "being processed" → after 3–8 s "credited", balance `€145.50` (from the server), an entry in the history |
+| 3 | any | enter `9.99`, `1000.01`, `10.123`, `abc`, empty | an error under the field, focus in the field, no request in Network |
+| 4 | `timeout` | enter `30`, Enter; wait 8 s | "No response from the server…", focus on "Retry"; the history already shows a `PENDING` €30 deposit |
+| 5 | after #4 | press "Retry" | "being processed" → "credited"; the history has **one** €30 deposit |
+| 6 | `stable` | enter `40`, Enter and immediately F5 | after the reload: "Deposit of €40.00 is being processed" → "credited" |
+| 7 | `timeout` | enter `50`, Enter and F5 before the response | "outcome unknown" with the €50 amount and "Retry" |
+| 8 | `error` | press "Refresh" on the balance | the old value is dimmed + "Could not refresh the balance…"; "Try again" |
+| 9 | `decline` | enter `15`, Enter | "Deposit of €15.00 was declined…", the balance did not change |
+| 10 | `random` | several deposits in a row | two entries for one attempt never appear; balance = sum of SUCCESS |
+| 11 | — | DevTools → 360 px; go through #2 and #4–5 using only Tab/Enter | no horizontal scrolling, focus is always visible |
+| 12 | — | switch to Українська | all texts in Ukrainian, `145,50 €`, the date in Ukrainian format; `/xx` → 404 |
 
-## Перевірка API вручну
+## Checking the API manually
 
 ```bash
 curl -s localhost:3000/api/balance
 curl -s -X POST localhost:3000/api/deposits -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: demo-key-0001' -d '{"amount":"20.00","currency":"EUR"}' \
-  -b 'mock_scenario=stable' -i      # повторіть команду — той самий id, Idempotent-Replayed: true
+  -b 'mock_scenario=stable' -i      # repeat the command — same id, Idempotent-Replayed: true
 ```

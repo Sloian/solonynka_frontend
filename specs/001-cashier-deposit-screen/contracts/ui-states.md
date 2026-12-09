@@ -1,69 +1,69 @@
-# Contract: Стани інтерфейсу та доступність
+# Contract: UI States and Accessibility
 
-Зовнішній «інтерфейс» фічі для користувача. Тексти — у `src/i18n/dictionaries/{uk,en}.ts`
-(`en` типізовано як `Dictionary` → пропущений ключ = помилка компіляції, FR-044).
+The feature's external "interface" for the user. Texts live in `src/i18n/dictionaries/{uk,en}.ts`
+(`en` is typed as `Dictionary` → a missing key = a compile error, FR-044). The texts below are the `en` ones.
 
-## Маршрути (FR-045, FR-047)
+## Routes (FR-045, FR-047)
 
-| URL | Результат |
+| URL | Result |
 |---|---|
-| `/` | 307 → `/uk` або `/en` за `Accept-Language` (дефолт `uk`), `Vary: Accept-Language` |
-| `/uk`, `/en` | статична оболонка каси, `<html lang>` = мова |
-| `/xx` (невідома мова) | сторінка «не знайдено» двома мовами |
+| `/` | 307 → `/uk` or `/en` by `Accept-Language` (default `uk`), `Vary: Accept-Language` |
+| `/uk`, `/en` | static cashier shell, `<html lang>` = the language |
+| `/xx` (unknown language) | a "not found" page in both languages |
 
-## Блок «Баланс» (`section`, `aria-labelledby`, `aria-busy`)
+## "Balance" block (`section`, `aria-labelledby`, `aria-busy`)
 
-| Стан | Показ |
+| State | Display |
 |---|---|
-| перше завантаження | спінер + «Завантажуємо баланс…» (FR-035) |
-| дані | сума у форматі мови, напр. `120,50 €` / `€120.50` |
-| помилка без даних | `role="alert"` «Не вдалося завантажити баланс.» + кнопка «Спробувати ще» (FR-038) |
-| помилка з даними | сума приглушена + `role="alert"` «…Показано останнє відоме значення.» |
-| оновлення | кнопка «Оновлюємо…» зі спінером |
+| first load | spinner + "Loading balance…" (FR-035) |
+| data | the amount in the language's format, e.g. `120,50 €` / `€120.50` |
+| error without data | `role="alert"` "Could not load the balance." + a "Try again" button (FR-038) |
+| error with data | the amount is dimmed + `role="alert"` "…Showing the last known value." |
+| refreshing | a "Refreshing…" button with a spinner |
 
-## Форма «Поповнення» (FR-012…FR-019, FR-024)
+## "Top up" form (FR-012…FR-019, FR-024)
 
-- `<label for="amount">Сума, EUR</label>`, `input type="text" inputmode="decimal" enterkeyhint="send"
-  autocomplete="off"`, підказка «Від 10,00 € до 1000,00 €…» через `aria-describedby`.
-- Помилка: `aria-invalid="true"`, текст із `role="alert"` у `aria-describedby`, фокус у полі.
-- Відкрита спроба: поле `readOnly` (показує суму спроби), кнопка `aria-disabled="true"` + підказка
-  «Нову суму можна ввести після завершення поточного депозиту»; фокус не скидається.
-- Після «зараховано» форма очищується; після «відхилено» сума лишається для нової спроби.
+- `<label for="amount">Amount, EUR</label>`, `input type="text" inputmode="decimal" enterkeyhint="send"
+  autocomplete="off"`, the hint "From €10.00 to €1,000.00…" via `aria-describedby`.
+- Error: `aria-invalid="true"`, the text with `role="alert"` in `aria-describedby`, focus in the field.
+- Open attempt: the field is `readOnly` (shows the attempt's amount), the button is `aria-disabled="true"` + the hint
+  "You can enter a new amount once the current deposit is finished."; focus is not dropped.
+- After "credited" the form is cleared; after "declined" the amount stays for a new attempt.
 
-## Статус депозиту (`role="status"`, завжди змонтований, FR-037)
+## Deposit status (`role="status"`, always mounted, FR-037)
 
-| Стан машини | Тон | Текст (uk) |
+| Machine state | Tone | Text (en) |
 |---|---|---|
-| `submitting` | progress | «Створюємо депозит на {amount}…» |
-| `pending` | progress | «Депозит на {amount} обробляється. Статус оновиться автоматично.» (+ «Не вдалося оновити статус. Пробуємо ще раз…» при помилках опитування) |
-| `unknown` | warning | «Немає відповіді від сервера. Депозит на {amount} міг бути створений. Натисніть «Повторити» — другий депозит не буде створено.» + кнопка **«Повторити»** (отримує фокус) |
-| `settled` SUCCESS | success | «Депозит на {amount} зараховано.» |
-| `settled` FAILED | error | «Депозит на {amount} відхилено. Кошти не зараховано.» |
-| `rejected` | error | за кодом: `VALIDATION_ERROR` / `IDEMPOTENCY_KEY_REUSED` / інше (з кодом статусу) |
-| `lost` | error | «Депозит на {amount} не знайдено на сервері. Перевірте історію.» |
+| `submitting` | progress | "Creating a deposit of {amount}…" |
+| `pending` | progress | "Deposit of {amount} is being processed. The status will update automatically." (+ "Could not update the status. Trying again…" on polling errors) |
+| `unknown` | warning | "No response from the server. The deposit of {amount} may have been created. Press “Retry” — it will not create a second deposit." + a **"Retry"** button (receives focus) |
+| `settled` SUCCESS | success | "Deposit of {amount} has been credited." |
+| `settled` FAILED | error | "Deposit of {amount} was declined. No money was credited." |
+| `rejected` | error | by code: `VALIDATION_ERROR` / `IDEMPOTENCY_KEY_REUSED` / other (with the status code) |
+| `lost` | error | "Deposit of {amount} was not found on the server. Check the history." |
 
-## Історія (`section`, `aria-busy`, FR-034, FR-036, FR-038, FR-039)
+## History (`section`, `aria-busy`, FR-034, FR-036, FR-038, FR-039)
 
-| Стан | Показ |
+| State | Display |
 |---|---|
-| перше завантаження | «Завантажуємо історію…» |
-| порожньо | «Депозитів ще немає.» |
-| дані | список: сума · бейдж статусу (Обробляється / Зараховано / Відхилено) · `<time>` дата й час |
-| помилка | `role="alert"` + «Спробувати ще»; попередній список лишається |
+| first load | "Loading history…" |
+| empty | "No deposits yet." |
+| data | a list: amount · status badge (Processing / Credited / Declined) · `<time>` date and time |
+| error | `role="alert"` + "Try again"; the previous list stays |
 
-## Доступність і 360 px (FR-048, FR-049)
+## Accessibility and 360 px (FR-048, FR-049)
 
-- Одна колонка `min(100%, 480px)`, `overflow-wrap: anywhere`; без горизонтальної прокрутки на 360 px.
-- `button`, `input`, посилання мов — `min-height: 44px`; `select` режиму і його пункти — 48/44 px.
-- `:focus-visible` — контрастний outline 3 px.
-- Порядок Tab: мови → «Оновити» баланс → поле суми → «Поповнити» → («Повторити») → історія → панель режиму.
-- Перемикач мови: `nav[aria-label]`, посилання з `hrefLang`, `lang`, `aria-current="page"`.
+- One column `min(100%, 480px)`, `overflow-wrap: anywhere`; no horizontal scrolling at 360 px.
+- `button`, `input`, language links — `min-height: 44px`; the mode `select` and its options — 48/44 px.
+- `:focus-visible` — a high-contrast 3 px outline.
+- Tab order: languages → balance "Refresh" → amount field → "Deposit" → ("Retry") → history → mode panel.
+- Language switcher: `nav[aria-label]`, links with `hrefLang`, `lang`, `aria-current="page"`.
 
-## Панель режиму тестового API (FR-010)
+## Test API mode panel (FR-010)
 
-- Завжди відкрита картка `section[aria-labelledby]` з `h2`, без згортання.
-- Нативний `select` (клавіатура, скрінрідери, мобільний пікер працюють як є) з власним виглядом:
-  крапка кольору режиму (зелений — `stable`, жовтий — `random`/`slow`, червоний — решта) і шеврон.
-  У браузерах з `appearance: base-select` стилізовано й розкритий список; в інших — системний.
-- Пункти мають короткі назви; під полем — опис вибраного режиму (`aria-describedby`,
+- An always-open `section[aria-labelledby]` card with an `h2`, not collapsible.
+- A native `select` (keyboard, screen readers and the mobile picker work as is) with a custom look:
+  a mode colour dot (green — `stable`, yellow — `random`/`slow`, red — the rest) and a chevron.
+  In browsers with `appearance: base-select` the open list is styled too; in others it is the system one.
+- Options have short names; under the field — a description of the selected mode (`aria-describedby`,
   `aria-live="polite"`).
