@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { Balance } from "@/shared/api/contracts";
-import type { Resource } from "../use-resource";
+import type { Resource } from "../hooks/useResource";
 import { Spinner } from "./Spinner";
 
 interface Props {

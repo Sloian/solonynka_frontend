@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useEffectEvent, useReducer, useRef } from "react";
 import { DEPOSIT_CURRENCY } from "@/shared/money/amount";
-import { createDeposit, isOutcomeUnknown } from "./api-client";
-import { clearAttempt, loadAttempt, saveAttempt, type DepositAttempt } from "./attempt-storage";
-import { depositFlowReducer, isAttemptOpen, type DepositOutcome } from "./deposit-machine";
-import { createIdempotencyKey } from "./idempotency-key";
-import { pollUntilSettled } from "./poll-deposit";
+import { createDeposit, isOutcomeUnknown } from "../api-client";
+import { clearAttempt, loadAttempt, saveAttempt, type DepositAttempt } from "../attempt-storage";
+import { depositFlowReducer, isAttemptOpen, type DepositOutcome } from "../deposit-machine";
+import { createIdempotencyKey } from "../idempotency-key";
+import { pollUntilSettled } from "../poll-deposit";
 
 interface Options {
   onCreated: () => void;

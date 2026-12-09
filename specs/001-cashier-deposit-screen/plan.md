@@ -126,9 +126,10 @@ src/
     ├── deposit-machine.ts (+ test)   # attempt states and transitions, a pure reducer (FR-020…FR-030)
     ├── idempotency-key.ts            # UUID v4 + fallback outside a secure context
     ├── poll-deposit.ts (+ test)      # polls until a final status, backoff, abort (FR-030, FR-031)
-    ├── use-resource.ts               # loading with abort of the previous request (FR-035, FR-038, FR-040)
-    ├── use-deposit-flow.ts           # connects the machine to the POST, storage and polling
-    ├── use-untracked-pending.ts      # untracked PENDING in the history (FR-039, FR-042)
+    ├── hooks/
+    │   ├── useResource.ts            # loading with abort of the previous request (FR-035, FR-038, FR-040)
+    │   ├── useDepositFlow.ts         # connects the machine to the POST, storage and polling
+    │   └── useUntrackedPending.ts    # untracked PENDING in the history (FR-039, FR-042)
     └── components/
         ├── CashierScreen.tsx         # screen composition (FR-032)
         ├── BalanceCard.tsx           # FR-041
@@ -148,7 +149,9 @@ vitest.config.ts · playwright.config.ts · next.config.ts · README.md (FR-052)
 **Structure Decision**: one Next.js project (Option 1, adapted to the App Router). Split along the
 runtime boundary: `shared/` — pure modules imported by both the server and the client (this is where the single
 amount validation rule lives, FR-018); `server/` — Route Handlers only; `features/cashier/` — client
-logic and UI. Unit tests sit next to their modules (`*.test.ts`), e2e tests in `e2e/`.
+logic and UI. Inside a feature, React hooks live in `hooks/`, one per file named after the hook
+(`useDepositFlow.ts`); other modules use kebab-case names. Unit tests sit next to their modules
+(`*.test.ts`), e2e tests in `e2e/`.
 
 ## Complexity Tracking
 

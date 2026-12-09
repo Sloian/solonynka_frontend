@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import type { DepositList } from "@/shared/api/contracts";
-import type { Resource } from "../use-resource";
+import type { Resource } from "../hooks/useResource";
 import { Spinner } from "./Spinner";
 
 interface Props {
