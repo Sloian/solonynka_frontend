@@ -1,6 +1,6 @@
 import type { TerminalDepositStatus } from "@/shared/api/contracts";
-import { assertNever } from "@/shared/assert-never";
-import type { ApiFailure } from "./api-client";
+import { assertNever } from "@/shared/utils/assert-never";
+import type { ApiFailure } from "../api/api-client";
 import type { DepositAttempt } from "./attempt-storage";
 
 /*

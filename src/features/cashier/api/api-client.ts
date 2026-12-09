@@ -11,7 +11,7 @@ import {
   type Deposit,
   type DepositList,
 } from "@/shared/api/contracts";
-import type { DepositAttempt } from "./attempt-storage";
+import type { DepositAttempt } from "../deposit-flow/attempt-storage";
 
 const DEFAULT_TIMEOUT_MS = 8_000;
 const configuredTimeout = Number.parseInt(process.env.NEXT_PUBLIC_API_TIMEOUT_MS ?? "", 10);

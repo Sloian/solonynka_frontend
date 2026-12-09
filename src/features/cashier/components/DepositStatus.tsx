@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import { assertNever } from "@/shared/assert-never";
-import type { DepositFlowState } from "../deposit-machine";
-import { Spinner } from "./Spinner";
+import { Spinner } from "@/components/Spinner";
+import { assertNever } from "@/shared/utils/assert-never";
+import type { DepositFlowState } from "../deposit-flow/deposit-machine";
 
 interface Props {
   state: DepositFlowState;

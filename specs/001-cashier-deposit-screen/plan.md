@@ -104,9 +104,13 @@ src/
 │       └── deposits/
 │           ├── route.ts              # FR-002 … FR-006
 │           └── [id]/route.ts         # FR-007
+├── components/                       # UI not tied to a feature
+│   ├── LanguageSwitcher.tsx          # FR-046
+│   └── Spinner.tsx
 ├── shared/                           # code shared by the server and the client
 │   ├── money/{amount,cents,format}.ts (+ *.test.ts)   # FR-012…FR-018, FR-043
-│   └── api/{contracts,mock-scenarios}.ts
+│   ├── api/{contracts,mock-scenarios}.ts
+│   └── utils/assert-never.ts         # exhaustiveness check for switch
 ├── server/mock-api/                  # test API
 │   ├── store.ts (+ store.test.ts)    # state, idempotency, status transitions (FR-003…FR-008)
 │   ├── chaos.ts                      # modes, delays, 500, "hang" (FR-009, FR-010)
@@ -121,24 +125,23 @@ src/
 │   ├── request.ts                    # locale from next/root-params → messages
 │   └── navigation.ts                 # locale-aware Link
 └── features/cashier/
-    ├── api-client.ts                 # fetch + timeout + typed failures (FR-022, FR-026)
-    ├── attempt-storage.ts            # attempt in localStorage (FR-020, FR-029)
-    ├── deposit-machine.ts (+ test)   # attempt states and transitions, a pure reducer (FR-020…FR-030)
-    ├── idempotency-key.ts            # UUID v4 + fallback outside a secure context
-    ├── poll-deposit.ts (+ test)      # polls until a final status, backoff, abort (FR-030, FR-031)
+    ├── api/api-client.ts             # fetch + timeout + typed failures (FR-022, FR-026)
+    ├── deposit-flow/                 # one deposit attempt, without React
+    │   ├── deposit-machine.ts (+ test)  # attempt states and transitions, a pure reducer (FR-020…FR-030)
+    │   ├── poll-deposit.ts (+ test)  # polls until a final status, backoff, abort (FR-030, FR-031)
+    │   ├── attempt-storage.ts        # attempt in localStorage (FR-020, FR-029)
+    │   └── idempotency-key.ts        # UUID v4 + fallback outside a secure context
     ├── hooks/
     │   ├── useResource.ts            # loading with abort of the previous request (FR-035, FR-038, FR-040)
     │   ├── useDepositFlow.ts         # connects the machine to the POST, storage and polling
     │   └── useUntrackedPending.ts    # untracked PENDING in the history (FR-039, FR-042)
-    └── components/
+    └── components/                   # cashier UI
         ├── CashierScreen.tsx         # screen composition (FR-032)
         ├── BalanceCard.tsx           # FR-041
         ├── DepositForm.tsx           # FR-012…FR-019, FR-024
         ├── DepositStatus.tsx         # FR-037
         ├── DepositHistory.tsx        # FR-034, FR-036, FR-038
-        ├── LanguageSwitcher.tsx      # FR-046
-        ├── ApiScenarioPanel.tsx      # FR-010
-        └── Spinner.tsx
+        └── ApiScenarioPanel.tsx      # FR-010
 
 e2e/
 └── lost-response.spec.ts             # FR-051
@@ -149,8 +152,10 @@ vitest.config.ts · playwright.config.ts · next.config.ts · README.md (FR-052)
 **Structure Decision**: one Next.js project (Option 1, adapted to the App Router). Split along the
 runtime boundary: `shared/` — pure modules imported by both the server and the client (this is where the single
 amount validation rule lives, FR-018); `server/` — Route Handlers only; `features/cashier/` — client
-logic and UI. Inside a feature, React hooks live in `hooks/`, one per file named after the hook
-(`useDepositFlow.ts`); other modules use kebab-case names. Unit tests sit next to their modules
+logic and UI, split by role: `api/` (requests), `deposit-flow/` (one deposit attempt without React),
+`hooks/` (one hook per file, named after the hook: `useDepositFlow.ts`) and `components/` (the
+cashier's UI); UI not tied to a feature lives in the root `components/`. Other modules use kebab-case
+names. Unit tests sit next to their modules
 (`*.test.ts`), e2e tests in `e2e/`.
 
 ## Complexity Tracking

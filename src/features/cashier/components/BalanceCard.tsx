@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
+import { Spinner } from "@/components/Spinner";
 import type { Balance } from "@/shared/api/contracts";
 import type { Resource } from "../hooks/useResource";
-import { Spinner } from "./Spinner";
 
 interface Props {
   resource: Resource<Balance>;
